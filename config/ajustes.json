@@ -1,5 +1,6 @@
 {
   "_LEEME": "Ajustes que leen los scripts. Los rellena Claude en el onboarding (/empezar) a partir de tus respuestas; config/proceso.md explica cada uno en prosa. Mientras configurado sea false, Claude no edita nada: primero pregunta.",
+  "sistema": "",
   "configurado": false,
 
   "tema_canal": "",
