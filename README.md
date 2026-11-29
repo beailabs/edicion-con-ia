@@ -1,0 +1,111 @@
+# edicion-con-ia
+
+Un sistema para editar vídeo hablado **con Claude Code como copiloto**: de la
+carpeta de brutos al vídeo largo 16:9 con motion graphics y música, y de ahí
+a reels 9:16 con hook, subtítulos y portada. Con tu marca.
+
+Tú grabas y decides. Claude analiza el material, propone, monta, dibuja los
+gráficos, verifica cada render y te pregunta en cada punto que es tuyo: qué
+tomas quedan, qué va en cada tramo, qué título lleva la portada.
+
+## Instalar en un paso
+
+Abre **Claude Code** (en una terminal o en la de VS Code, en cualquier carpeta;
+Mac, Windows o Linux) y pega:
+
+```
+Instala este repo siguiendo su INSTALAR.md: https://github.com/beailabs/edicion-con-ia
+```
+
+Claude detecta tu ordenador, descarga el repo, lo instala y te pregunta por
+tu marca. **Sin contraseñas ni permisos de administrador**: Python, ffmpeg y
+Node se instalan dentro de la carpeta del repo, y para desinstalarlo basta con
+borrarla. Las instrucciones que sigue Claude están en [`INSTALAR.md`](INSTALAR.md).
+
+Solo necesitas tener [Claude Code](https://claude.com/claude-code) (en Windows,
+con Git for Windows, que es lo que pide su instalador).
+
+## El flujo
+
+| | Paso | Comando | Qué sale |
+|---|---|---|---|
+| 0 | **Marca y proceso** (una vez) | `/empezar` | tus colores, fuentes, logo, voz y cómo grabas, archivados en `marca/` y `config/` |
+| 1 | **Análisis y categorización** | `/clasificar <carpeta>` | `CLASIFICACION.md`: qué se queda, qué es duda, qué sobra, en qué orden, avisos de privacidad |
+| 2 | **Montaje con el editor de tomas** | `/montar <video>` | un editor local en el navegador para elegir tomas, cambiar planos y recortar; mp4 por bloque, sin silencios y sin cortes encima de la voz |
+| 3 | **Motion graphics, efectos y música** | `/editar <video> <bloque>` | propuesta tramo a tramo → gráficos con tu marca (HyperFrames + GSAP), efectos en cada golpe, música con ducking |
+| 4 | **Pasar a reel** | `/reel <video>` | reels 9:16 con la cara centrada, hook, subtítulos, términos y esquemas |
+| 5 | **Portada** | `/portada <reel>` | portada 1080×1920 con el título dentro del recorte 3:4 del perfil |
+
+Cada paso se para donde hay una decisión tuya. Nada se publica ni se sube a
+ninguna red: el repo deja los ficheros listos.
+
+## Requisitos
+
+- **Mac, Windows o Linux** (también Windows con WSL).
+- [Claude Code](https://claude.com/claude-code). Nada más: lo demás se instala
+  dentro de la carpeta del repo (Python 3.12 con uv si no tienes, ffmpeg y
+  Node estáticos dentro de `.venv`).
+- Unos **3 GB libres**: el modelo de Whisper (~1,5 GB, en `~/.cache/huggingface`),
+  ffmpeg y Node (~300 MB) y el navegador de HyperFrames (en `~/.cache/hyperframes`).
+- Todo el sistema trabaja a **30 fps**.
+- Color de los vídeos HDR del móvil: VideoToolbox en Mac (la curva de Apple),
+  `zscale` en Windows y Linux.
+- En WSL, guarda los vídeos dentro de Linux (`~/videos`), no en `/mnt/c`.
+
+## Instalación a mano
+
+Si prefieres no pedírselo a Claude: descarga el repo (o **Use this template**
+en GitHub), entra en la carpeta y ejecuta `./setup.sh` (Mac, Linux, Git Bash)
+o `py herramientas\instalar.py` (PowerShell). Sin Python, instala antes
+[uv](https://docs.astral.sh/uv/) (no pide administrador). Después abre Claude
+Code en la carpeta y escribe **`/empezar`**.
+
+Para desinstalar: borra la carpeta (y, si quieres el espacio,
+`~/.cache/huggingface` y `~/.cache/hyperframes`).
+
+## Cómo está organizado
+
+```
+CLAUDE.md          instrucciones para Claude (arranque, flujo, reglas que no se negocian)
+.claude/skills/    las 6 skills del flujo, con sus scripts
+.claude/commands/  /empezar /marca /clasificar /montar /editar /reel /portada
+config/            ajustes.json (lo que leen los scripts) · proceso.md · vocabulario.txt
+marca/             tokens.css (colores) · fuentes.css · fonts/ · logo · MARCA.md
+reglas/            el criterio: GENERAL · VIDEO-LARGO · REELS · ESQUEMAS
+plantillas/        bloque 16:9 · reel 9:16 · hooks · portada
+herramientas/      scripts compartidos (transcripción, subtítulos, marca, cámara)
+biblioteca/        tu música y tus efectos (no se suben a git)
+proyectos/         un vídeo por carpeta (no se sube a git)
+```
+
+## Se adapta a ti
+
+- **Tu marca es una sola fuente de verdad**: los colores viven en
+  `marca/tokens.css` y todas las plantillas los leen. Cambia un color con
+  `/marca` y se aplica a los proyectos abiertos.
+- **Tus reglas crecen**: cuando le dices a Claude "ten en cuenta esto", lo
+  archiva con fecha en `reglas/*.md` § Reglas aprendidas. La siguiente vez ya
+  lo sabe, aunque cambies de sesión.
+- **Tu forma de grabar**: solo cámara, cámara + grabación de pantalla
+  (tutoriales, sincronizadas por el audio), móvil en HDR, vertical u horizontal.
+
+## Principios
+
+- Tu imagen y tu voz no se tocan: ni color, ni normalización, ni reducción de
+  ruido. Los gráficos van encima y la música por debajo.
+- El metraje nunca pasa por el navegador (le cambia el color): se renderiza
+  solo la capa de gráficos con alfa y ffmpeg compone.
+- Se mide antes de dibujar (cara, manos, mirada) y se verifica antes de
+  entregar (cortes, audio, color, fotogramas negros).
+
+## Créditos
+
+- Gráficos con [HyperFrames](https://github.com/heygen-com/hyperframes) y GSAP.
+- Transcripción con [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
+- Fuentes incluidas: [Inter](https://github.com/rsms/inter) y
+  [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), con licencia SIL
+  Open Font License (`marca/fonts/LICENSE-*.txt`).
+
+## Licencia
+
+[MIT](LICENSE) © beailabs. Úsala, cópiala y adáptala a tu marca.

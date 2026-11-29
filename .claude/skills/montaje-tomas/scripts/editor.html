@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de montaje</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%236545e6%22/%3E%3C/svg%3E">
+<style>
+  :root {
+    --fondo: #0f0f17; --panel: #191926; --panel2: #222233; --borde: #2e2e44;
+    --texto: #ececf4; --suave: #9a9ab4; --acento: #5b6cff; --acento2: #2f3a8a;
+    --cara: #e9a23b; --pip: #5b6cff; --pantalla: #3fb6a8; --peligro: #e25d6a;
+  }
+  * { box-sizing: border-box; }
+  /* todo en una vista, sin scroll: la página
+     no hace scroll; el vídeo se dimensiona por el alto libre y la lista de trozos scrollea dentro */
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  body { margin: 0; background: var(--fondo); color: var(--texto);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+           border-bottom: 1px solid var(--borde); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; }
+  header button, header .dato { white-space: nowrap; }
+  header { flex-wrap: wrap; }
+  select, button { font: inherit; color: var(--texto); background: var(--panel2);
+                   border: 1px solid var(--borde); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--acento); }
+  button.primario { background: var(--acento); border-color: var(--acento); font-weight: 600; }
+  button.peligro { border-color: var(--peligro); color: #ffb3bb; }
+  button:disabled { opacity: .45; cursor: default; }
+  .sep { flex: 1; }
+  .dato { color: var(--suave); font-variant-numeric: tabular-nums; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; padding: 12px 14px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  main > section { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  main > section > * { flex: none; }   /* que el vídeo ceda, nunca la línea de tiempo */
+  .escenario { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; flex: none;
+               border-radius: 10px; overflow: hidden; margin: 0 auto; }
+  .escenario video { position: absolute; }
+  #vPan { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #caja video { pointer-events: none; }
+  #caja { position: absolute; overflow: hidden; border: 3px solid #fff; border-radius: 14px; }
+  #caja.completa { border: 0; border-radius: 0; }
+  /* el cuadradito se arrastra por el vídeo */
+  #caja:not(.completa) { cursor: grab; touch-action: none; }
+  #caja.moviendo { cursor: grabbing; border-color: var(--acento); box-shadow: 0 0 0 3px rgba(91,108,255,.45); }
+  .posiciones { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 6px; align-items: center; margin-top: 8px; }
+  .posiciones button { padding: 4px 0; }
+  #posTodo { grid-column: 2 / -1; }
+  .oculto { visibility: hidden; }
+  .controles { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; flex-wrap: wrap; }
+  .controles button, #reloj { white-space: nowrap; }
+  .linea { position: relative; height: 52px; background: var(--panel);
+           border-radius: 8px; overflow: visible; border: 1px solid var(--borde); cursor: pointer; }
+  .seg { position: absolute; top: 0; height: 100%; box-shadow: inset -1px 0 0 var(--fondo); }
+  .seg.cara { background: var(--cara); } .seg.pip { background: var(--pip); } .seg.pantalla { background: var(--pantalla); }
+  .seg.borrado { background: repeating-linear-gradient(45deg, #3a3a4a 0 4px, #24242f 4px 8px); }
+  .seg.sel { outline: 2px solid #fff; outline-offset: -2px; z-index: 2; }
+  .linea { cursor: pointer; touch-action: none; user-select: none; }
+  #cabezal { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: #fff;
+             pointer-events: none; z-index: 4; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  #cabezal::before { content: ""; position: absolute; top: -2px; left: -6px; width: 14px; height: 14px;
+                     border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  .pista { position: relative; padding: 24px 0 10px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  #onda { position: sticky; left: 0; display: block; height: 0; overflow: visible; pointer-events: none; z-index: 3; }
+  #onda canvas { position: absolute; left: 0; top: -24px; }
+  .zoom { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .zoom button { padding: 4px 10px; }
+  .leyenda { display: flex; gap: 14px; margin-top: 8px; color: var(--suave); font-size: 12px; }
+  .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  aside { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow: hidden; }
+  aside .tarjeta { flex: none; padding: 10px 12px; }
+  aside .tarjeta.trozos { flex: 1; min-height: 120px; display: flex; flex-direction: column; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 12px; }
+  .tarjeta h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--suave); margin: 0 0 10px; }
+  .planos { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 10px 0; }
+  .planos button { display: flex; align-items: center; gap: 9px; text-align: left; padding: 8px 12px; }
+  .planos button kbd { margin-left: auto; }
+  .planos button i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .planos button.cara i { background: var(--cara); } .planos button.pip i { background: var(--pip); }
+  .planos button.pantalla i { background: var(--pantalla); }
+  .planos button.activo i { outline: 2px solid rgba(255,255,255,.85); }
+  .planos button.activo.cara { background: var(--cara); border-color: var(--cara); color: #1a1205; }
+  .planos button.activo.cara kbd, .planos button.activo.pantalla kbd { color: var(--texto); }
+  .planos button.activo.pip { background: var(--pip); border-color: var(--pip); }
+  .planos button.activo.pantalla { background: var(--pantalla); border-color: var(--pantalla); color: #04201c; }
+  .recorte { display: grid; grid-template-columns: auto 1fr auto auto; gap: 6px; align-items: center; margin-top: 6px; }
+  .recorte button { padding: 4px 9px; }
+  #selTexto { color: var(--texto); min-height: 2.9em; }
+  #lista { position: relative; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+  .fila { display: grid; grid-template-columns: 96px 1fr; gap: 9px; padding: 6px; border-radius: 8px;
+          border: 1px solid transparent; cursor: pointer; }
+  .fila:hover { background: var(--panel2); }
+  .fila.sel { border-color: var(--acento); background: var(--panel2); }
+  .fila.borrado { opacity: .4; }
+  .fila.nuevo .meta::after { content: " · añadido"; color: #f3c46b; font-weight: 600; }
+  .fila.borrado .txt { text-decoration: line-through; }
+  .fila img { width: 96px; height: 54px; object-fit: cover; border-radius: 5px; background: #000; border-left: 4px solid; }
+  .fila.cara img { border-color: var(--cara); } .fila.pip img { border-color: var(--pip); } .fila.pantalla img { border-color: var(--pantalla); }
+  .fila .txt { font-size: 12.5px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .fila .meta { font-size: 11px; color: var(--suave); font-variant-numeric: tabular-nums; }
+  .barra { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+  .barra div { height: 100%; width: 0; background: var(--acento); transition: width .4s; }
+  #aviso { color: var(--suave); font-size: 12.5px; white-space: pre-wrap; }
+  kbd { background: var(--panel2); border: 1px solid var(--borde); border-radius: 4px; padding: 0 5px; font-size: 11px; }
+  .atajos { color: var(--suave); font-size: 11px; line-height: 1.7; }
+  .planos { margin: 8px 0; } .planos button { padding: 6px 12px; } #selTexto { min-height: 2.6em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Editor de montaje</h1>
+  <select id="bloque" aria-label="Bloque"></select>
+  <span class="dato" id="duracion"></span>
+  <span class="dato" id="estadoGuardado"></span>
+  <span class="dato" id="estadoProxies"></span>
+  <div class="sep"></div>
+  <button id="deshacer" title="Deshacer (⌘Z)" disabled>↶ Deshacer</button>
+  <button id="rehacer" title="Rehacer (⇧⌘Z)" disabled>↷ Rehacer</button>
+  <button id="restablecer" class="peligro" title="Descarta tus cambios y vuelve al montaje calculado">Restablecer</button>
+  <button id="renderizar" class="primario">Renderizar bloque</button>
+</header>
+<main>
+  <section>
+    <div class="escenario" id="escenario">
+      <video id="vPan" playsinline preload="auto"></video>
+      <div id="caja" class="oculto"><video id="vCam" muted playsinline preload="auto"></video></div>
+    </div>
+    <div class="controles">
+      <button id="play">▶ Reproducir</button>
+      <button id="playTrozo">Reproducir trozo</button>
+      <button id="cortar" title="Divide el trozo en dos donde está el cabezal (C o ⌘B)">✂ Cortar aquí</button>
+      <span class="dato" id="reloj">0:00.0</span>
+      <div class="zoom">
+        <span class="dato">Zoom</span>
+        <button id="zoomMenos" title="Alejar (−)">−</button>
+        <span class="dato" id="zoomNivel">×1</span>
+        <button id="zoomMas" title="Acercar (+), o ⌘ + rueda / pellizco sobre la línea">+</button>
+        <button id="zoomAjustar" title="Ver el bloque entero (0)">Ajustar</button>
+      </div>
+    </div>
+    <div class="pista" id="pista"><div id="onda"><canvas id="lienzo"></canvas></div><div class="linea" id="linea"><div id="cabezal"></div></div></div>
+    <div class="leyenda">
+      <span><i style="background:var(--cara)"></i>Cara completa</span>
+      <span><i style="background:var(--pip)"></i>Pantalla + cuadradito</span>
+      <span><i style="background:var(--pantalla)"></i>Solo pantalla</span>
+      <span><i style="background:#3a3a4a"></i>Borrado</span>
+    </div>
+  </section>
+  <aside>
+    <div class="tarjeta" id="panelSel">
+      <h2>Trozo seleccionado</h2>
+      <div id="selTexto" class="dato">Elige un trozo en la línea o en la lista.</div>
+      <div class="planos">
+        <button data-plano="cara" class="cara"><i></i>Cara completa <kbd>1</kbd></button>
+        <button data-plano="pip" class="pip"><i></i>Pantalla + cuadradito <kbd>2</kbd></button>
+        <button data-plano="pantalla" class="pantalla"><i></i>Solo pantalla <kbd>3</kbd></button>
+      </div>
+      <div class="recorte">
+        <span>Inicio</span><span class="dato" id="selIni"></span>
+        <button data-recorte="s" data-d="-0.1">−0,1</button><button data-recorte="s" data-d="0.1">+0,1</button>
+        <span>Final</span><span class="dato" id="selFin"></span>
+        <button data-recorte="e" data-d="-0.1">−0,1</button><button data-recorte="e" data-d="0.1">+0,1</button>
+      </div>
+      <div class="posiciones" title="Arrastra el cuadradito en el vídeo o elige una esquina: se aplica a todo el tramo con cuadradito">
+        <span class="dato">Cuadradito</span>
+        <button data-pos="40,40" title="Arriba a la izquierda">↖</button>
+        <button data-pos="1400,40" title="Arriba a la derecha">↗</button>
+        <button data-pos="40,770" title="Abajo a la izquierda (la de siempre)">↙</button>
+        <button data-pos="1400,770" title="Abajo a la derecha (ojo: ahí va el logo)">↘</button>
+        <button id="posTodo" title="Pone la posición de este trozo a todos los trozos con cuadradito del bloque">Esta posición a todo el bloque</button>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:10px">
+        <button id="borrar" class="peligro" style="flex:1">Borrar trozo</button>
+        <button id="aplicarSig" style="flex:1" title="Pone este mismo plano a los trozos siguientes hasta el próximo cambio">Plano a los siguientes</button>
+      </div>
+    </div>
+    <div class="tarjeta" id="panelRender" hidden>
+      <h2>Render</h2>
+      <div class="barra"><div id="barraRender"></div></div>
+      <div id="aviso"></div>
+    </div>
+    <div class="tarjeta trozos">
+      <h2>Trozos</h2>
+      <div id="lista"></div>
+    </div>
+    <div class="tarjeta atajos">
+      <kbd>Espacio</kbd> reproducir · <kbd>←</kbd><kbd>→</kbd> trozo anterior / siguiente ·
+      <kbd>1</kbd> cara <kbd>2</kbd> cuadradito <kbd>3</kbd> pantalla · <kbd>⌫</kbd> borrar / recuperar ·
+      <kbd>C</kbd> o <kbd>⌘B</kbd> cortar en el cabezal · <kbd>+</kbd><kbd>−</kbd> zoom (o ⌘ + rueda / pellizco) · <kbd>0</kbd> ver entero · <kbd>⌘Z</kbd> deshacer · <kbd>⇧⌘Z</kbd> rehacer
+    </div>
+  </aside>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let B = null, T = [], F = {}, C = null, sel = -1, actual = -1, reproduciendo = false, soloTrozo = false;
+const vPan = $("#vPan"), vCam = $("#vCam");
+
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return `${m}:${(s % 60).toFixed(1).padStart(4, "0")}`; };
+const vivos = () => T.map((t, i) => i).filter(i => !T[i].borrado);
+const dur = t => t.e - t.s;
+function inicioSalida(i) { let a = 0; for (let k = 0; k < i; k++) if (!T[k].borrado) a += dur(T[k]); return a; }
+function total() { return T.reduce((a, t) => a + (t.borrado ? 0 : dur(t)), 0); }
+
+async function api(url, cuerpo) {
+  const r = await fetch(url, cuerpo ? { method: "POST", body: JSON.stringify(cuerpo) } : {});
+  return r.json();
+}
+
+async function cargarBloques() {
+  const bs = await api("/api/bloques");
+  $("#bloque").innerHTML = bs.map(b => `<option value="${b.id}">${b.id}${b.editado ? " · editado" : ""}</option>`).join("");
+  const guardado = localStorage.getItem("bloque");
+  if (guardado && bs.some(b => b.id === guardado)) $("#bloque").value = guardado;
+  await cargar($("#bloque").value);
+}
+
+let cargando = false, peticion = 0;
+async function cargar(b) {
+  clearTimeout(tGuardar); if (pendiente) await pendiente();   // no perder ni cruzar cambios
+  parar(); cargando = true; const yo = ++peticion;
+  try { localStorage.setItem("bloque", b); } catch (e) {}
+  $("#lista").innerHTML = `<div class="dato">Calculando los trozos…</div>`;
+  const d = await api(`/api/bloque?b=${b}`);
+  if (yo !== peticion) return;          // llegó tarde: ya se pidió otro bloque
+  // bloque y trozos cambian A LA VEZ: nunca hay trozos de un bloque con el nombre de otro
+  B = b; T = d.trozos; F = d.fuentes; C = d.cuadradito; sel = -1; pos = { i: 0, off: 0 };
+  pasado = []; futuro = []; botonesHistoria(); cargando = false; zoom = 1; $("#linea").style.width = "100%"; $("#zoomNivel").textContent = "×1";
+  $("#estadoGuardado").textContent = d.editado ? "· con tus cambios" : "";
+  pintar(); seleccionar(vivos()[0] ?? 0, true); estadoRender();
+}
+
+function pintar() {
+  const tot = T.reduce((a, t) => a + dur(t), 0) || 1;
+  let acc = 0;   // posición exacta por duración (la misma cuenta que el cabezal)
+  $("#linea").innerHTML = T.map((t, i) => { const l = acc / tot * 100; acc += dur(t);
+    return `<div class="seg ${t.borrado ? "borrado" : t.plano} ${i === sel ? "sel" : ""}" data-i="${i}"
+          style="left:${l}%;width:${dur(t) / tot * 100}%" title="${fmt(dur(t))} · ${(t.texto || "").replace(/"/g, "")}"></div>`; }).join("")
+    + `<div id="cabezal"></div>`;
+  $("#lista").innerHTML = T.map((t, i) =>
+    `<div class="fila ${t.plano} ${t.borrado ? "borrado" : ""} ${t.nuevo ? "nuevo" : ""} ${i === sel ? "sel" : ""}" data-i="${i}">
+       <img loading="lazy" alt="" src="/api/miniatura?b=${B}&fuente=${t.fuente}&s=${t.s}&plano=${t.plano}">
+       <div><div class="txt">${t.texto || (t.entero ? "(reproducción / pantalla sin voz)" : "(acción en pantalla)")}</div>
+       <div class="meta">${fmt(inicioSalida(i))} · ${dur(t).toFixed(1)} s · ${{cara: "Cara", pip: "Cuadradito", pantalla: "Pantalla"}[t.plano]}</div></div>
+     </div>`).join("");
+  $("#duracion").textContent = `Duración ${fmt(total())} · ${vivos().length} trozos`;
+  if (T[pos.i]) cabezalA(pos.i, pos.off);
+  dibujar();
+}
+
+function seleccionar(i, mover) {
+  if (i < 0 || i >= T.length) return;
+  sel = i; const t = T[i];
+  document.querySelectorAll(".seg.sel, .fila.sel").forEach(e => e.classList.remove("sel"));
+  document.querySelectorAll(`[data-i="${i}"]`).forEach(e => e.classList.add("sel"));
+  const fila = document.querySelector(`.fila[data-i="${i}"]`), L = $("#lista");
+  if (fila && mover) {   // mover solo la lista, no la página
+    const arriba = fila.offsetTop - L.offsetTop, abajo = arriba + fila.offsetHeight;
+    if (arriba < L.scrollTop) L.scrollTop = arriba; else if (abajo > L.scrollTop + L.clientHeight) L.scrollTop = abajo - L.clientHeight;
+  }
+  $("#selTexto").textContent = t.texto || "(sin voz)";
+  $("#selIni").textContent = t.s.toFixed(2) + " s"; $("#selFin").textContent = t.e.toFixed(2) + " s";
+  document.querySelectorAll(".planos button").forEach(b => b.classList.toggle("activo", b.dataset.plano === t.plano));
+  $("#borrar").textContent = t.borrado ? "Recuperar trozo" : "Borrar trozo";
+  if (!reproduciendo && !arrastrando) { mostrar(i, true); cabezalA(i, 0); }
+}
+
+/* ---------- cabezal ---------- */
+let pos = { i: 0, off: 0 };
+function cabezalA(i, off) {
+  pos = { i, off };
+  const tot = T.reduce((a, x) => a + dur(x), 0) || 1;
+  let x = 0; for (let k = 0; k < i; k++) x += dur(T[k]);
+  const cab = $("#cabezal"); if (cab) cab.style.left = ((x + off) / tot * 100) + "%";
+  $("#reloj").textContent = fmt(inicioSalida(i) + (T[i].borrado ? 0 : off)) + " / " + fmt(total());
+}
+function puntoEn(clientX) {
+  const r = $("#linea").getBoundingClientRect(), tot = T.reduce((a, x) => a + dur(x), 0);
+  let x = Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * tot;
+  for (let i = 0; i < T.length; i++) {
+    if (x <= dur(T[i]) || i === T.length - 1) return { i, off: Math.max(0, Math.min(x, dur(T[i]) - 0.04)) };
+    x -= dur(T[i]);
+  }
+}
+let arrastrando = false, seguia = false, pendienteX = null;
+function irA(clientX) {
+  const p = puntoEn(clientX); if (!p) return;
+  if (p.i !== sel) seleccionar(p.i, true);
+  mostrar(p.i, true, p.off); cabezalA(p.i, p.off);
+}
+$("#linea").addEventListener("pointerdown", e => {
+  seguia = reproduciendo; parar(); arrastrando = true;
+  $("#linea").setPointerCapture(e.pointerId); irA(e.clientX);
+});
+$("#linea").addEventListener("pointermove", e => {
+  if (!arrastrando) return;
+  if (pendienteX === null) requestAnimationFrame(() => { irA(pendienteX); pendienteX = null; });
+  pendienteX = e.clientX;
+});
+const soltar = () => {
+  if (!arrastrando) return; arrastrando = false;
+  if (seguia) reproducirDesde(pos.i, false, pos.off);
+};
+$("#linea").addEventListener("pointerup", soltar);
+$("#linea").addEventListener("pointercancel", soltar);
+
+/* ---------- zoom, onda y regla ---------- */
+let zoom = 1;
+const ONDAS = {};
+const pista = $("#pista"), lienzo = $("#lienzo");
+async function onda(fuente) {
+  if (!ONDAS[fuente]) ONDAS[fuente] = api(`/api/onda?fuente=${encodeURIComponent(fuente)}`).then(d => (ONDAS[fuente] = d, dibujar(), d));
+  return ONDAS[fuente];
+}
+function ponerZoom(z, anclaX) {   // anclaX: punto (en px de pantalla) que se queda quieto al acercar
+  const r = pista.getBoundingClientRect(), x = (anclaX ?? r.left + r.width / 2) - r.left;
+  const frac = (pista.scrollLeft + x) / $("#linea").offsetWidth;
+  zoom = Math.min(80, Math.max(1, z));
+  $("#linea").style.width = zoom * 100 + "%";
+  pista.scrollLeft = frac * $("#linea").offsetWidth - x;
+  $("#zoomNivel").textContent = "×" + (zoom < 10 ? zoom.toFixed(1).replace(".0", "") : Math.round(zoom));
+  dibujar();
+}
+function seguirCabezal() {   // durante la reproducción, que el cabezal no se salga de la vista
+  if (zoom === 1) return;
+  const cab = $("#cabezal"), x = cab.offsetLeft, v0 = pista.scrollLeft, w = pista.clientWidth;
+  if (x < v0 + 20 || x > v0 + w - 40) pista.scrollLeft = x - w * 0.3;
+}
+function dibujar() {
+  if (!T.length) return;
+  const dpr = window.devicePixelRatio || 1, W = pista.clientWidth, H = 24 + 52;
+  lienzo.width = W * dpr; lienzo.height = H * dpr; lienzo.style.width = W + "px"; lienzo.style.height = H + "px";
+  const g = lienzo.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const Lw = $("#linea").offsetWidth, tot = T.reduce((a, x) => a + dur(x), 0), tpx = tot / Lw, v0 = pista.scrollLeft;
+  // regla
+  const pasos = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120];
+  const paso = pasos.find(p => p / tpx >= 70) || 120;
+  g.fillStyle = "#9a9ab4"; g.strokeStyle = "#3a3a52"; g.font = "11px -apple-system, sans-serif"; g.textBaseline = "top";
+  for (let s = Math.floor(v0 * tpx / paso) * paso; s <= (v0 + W) * tpx; s += paso) {
+    const x = s / tpx - v0; g.beginPath(); g.moveTo(x + .5, 14); g.lineTo(x + .5, 22); g.stroke();
+    g.fillText(paso < 1 ? fmt(s) : fmt(s).replace(/\.0$/, ""), x + 3, 2);
+  }
+  // onda del audio de pantalla (lo que suena), encima de cada trozo
+  let acc = 0;
+  g.fillStyle = "rgba(255,255,255,.62)";
+  for (const t of T) {
+    const x0 = acc / tpx - v0, x1 = (acc + dur(t)) / tpx - v0; acc += dur(t);
+    if (x1 < 0 || x0 > W) continue;
+    const d = ONDAS[t.fuente];
+    if (!Array.isArray(d)) { onda(t.fuente); continue; }
+    for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, x1); x++) {
+      const a = Math.floor((t.s + (x - x0) * tpx) * 100), b = Math.max(a + 1, Math.floor((t.s + (x + 1 - x0) * tpx) * 100));
+      let m = 0; for (let k = a; k < b && k < d.length; k++) if (d[k] > m) m = d[k];
+      const h = Math.max(0, Math.min(1, (m - 30) / 50)) * 44;
+      if (h > 0.5) g.fillRect(x, 24 + 26 - h / 2, 1, h);
+    }
+  }
+}
+pista.addEventListener("scroll", dibujar);
+pista.addEventListener("wheel", e => {
+  if (!(e.ctrlKey || e.metaKey)) return;   // ⌘/Ctrl + rueda, o pellizco en el trackpad
+  e.preventDefault(); ponerZoom(zoom * Math.exp(-e.deltaY * 0.01), e.clientX);
+}, { passive: false });
+$("#zoomMas").onclick = () => ponerZoom(zoom * 2, $("#cabezal").getBoundingClientRect().left);
+$("#zoomMenos").onclick = () => ponerZoom(zoom / 2, $("#cabezal").getBoundingClientRect().left);
+$("#zoomAjustar").onclick = () => ponerZoom(1);
+
+/* ---------- vista previa ---------- */
+function fuenteDe(t) { return F[t.fuente]; }
+function setSrc(v, url) { if (v.dataset.url !== url) { v.dataset.url = url; v.src = url; } }
+function encuadre(t) {
+  const f = fuenteDe(t), W = $("#escenario").clientWidth, k = W / 1920, caja = $("#caja");
+  if (t.plano === "cara") {
+    caja.classList.add("completa");
+    Object.assign(caja.style, { left: 0, top: 0, width: "100%", height: "100%" });
+    Object.assign(vCam.style, { width: "100%", height: "100%", left: 0, top: 0, objectFit: "cover" });
+    return;
+  }
+  caja.classList.remove("completa");
+  const [px, py] = posDe(t);
+  Object.assign(caja.style, { left: px * k + "px", top: py * k + "px", width: C.PW * k + "px", height: C.PH * k + "px" });
+  const x = Math.min(1920 - C.CW, Math.max(0, (f.cx || 960) - C.CW / 2)), s = (C.PW / C.CW) * k;
+  Object.assign(vCam.style, { width: 1920 * s + "px", height: 1080 * s + "px", left: -x * s + "px", top: -C.CY * s + "px", objectFit: "fill" });
+}
+/* ---------- posición del cuadradito (px/py en la rejilla de 1920, como montar.py) ---------- */
+const posDe = t => [t.px ?? C.PX, t.py ?? C.PY];
+const MARGEN = 40, IMAN = 28;   // se pega a los márgenes de siempre si pasa cerca
+function limitar(px, py) {
+  const maxX = 1920 - C.PW, maxY = 1080 - C.PH;
+  px = Math.min(maxX, Math.max(0, px)); py = Math.min(maxY, Math.max(0, py));
+  for (const m of [MARGEN, maxX - MARGEN, (1920 - C.PW) / 2]) if (Math.abs(px - m) < IMAN) px = m;
+  for (const m of [MARGEN, maxY - MARGEN]) if (Math.abs(py - m) < IMAN) py = m;
+  return [Math.round(px), Math.round(py)];
+}
+function tramoPip(i) {   // trozos seguidos con cuadradito: el tramo entero (no se mueve dentro de un tramo)
+  let a = i, b = i;
+  while (a > 0 && T[a - 1].plano === "pip") a--;
+  while (b < T.length - 1 && T[b + 1].plano === "pip") b++;
+  return [a, b];
+}
+function ponerPos(i, px, py, todoElBloque) {
+  if (cargando || i < 0 || T[i].plano !== "pip") return;
+  antes();
+  const [a, b] = todoElBloque ? [0, T.length - 1] : tramoPip(i);
+  for (let k = a; k <= b; k++) if (T[k].plano === "pip") { T[k].px = px; T[k].py = py; }
+  cambiado(); mostrar(i, false);
+  $("#estadoGuardado").textContent = todoElBloque ? "· cuadradito movido en todo el bloque"
+    : `· cuadradito movido en ${b - a + 1} trozo${b > a ? "s" : ""} seguidos`;
+}
+let moviendo = null;
+$("#caja").addEventListener("pointerdown", e => {
+  const t = T[actual]; if (!t || t.plano !== "pip" || cargando) return;
+  e.preventDefault(); parar();
+  const k = $("#escenario").clientWidth / 1920, [px, py] = posDe(t);
+  moviendo = { i: actual, x0: e.clientX, y0: e.clientY, px, py, k, nx: px, ny: py };
+  $("#caja").classList.add("moviendo"); $("#caja").setPointerCapture(e.pointerId);
+});
+$("#caja").addEventListener("pointermove", e => {
+  if (!moviendo) return;
+  const m = moviendo;
+  [m.nx, m.ny] = limitar(m.px + (e.clientX - m.x0) / m.k, m.py + (e.clientY - m.y0) / m.k);
+  Object.assign($("#caja").style, { left: m.nx * m.k + "px", top: m.ny * m.k + "px" });
+});
+const soltarCaja = () => {
+  if (!moviendo) return;
+  const m = moviendo; moviendo = null; $("#caja").classList.remove("moviendo");
+  if (m.nx !== m.px || m.ny !== m.py) ponerPos(m.i, m.nx, m.ny, false);
+};
+$("#caja").addEventListener("pointerup", soltarCaja);
+$("#caja").addEventListener("pointercancel", soltarCaja);
+document.querySelectorAll("[data-pos]").forEach(b => b.onclick = () => {
+  const [px, py] = b.dataset.pos.split(",").map(Number); ponerPos(sel, px, py, false);
+});
+$("#posTodo").onclick = () => { if (sel >= 0) { const [px, py] = posDe(T[sel]); ponerPos(sel, px, py, true); } };
+
+function mostrar(i, buscar, off = 0.02) {
+  const t = T[i], f = fuenteDe(t); actual = i;
+  setSrc(vPan, `/media/pantalla/${B}/${encodeURIComponent(t.fuente)}`);
+  const conCam = f.cam && t.plano !== "pantalla";
+  if (f.cam) setSrc(vCam, `/media/cam/${B}/${f.cam}`);
+  $("#caja").classList.toggle("oculto", !conCam);
+  vPan.classList.toggle("oculto", t.plano === "cara");
+  encuadre(t);
+  if (buscar) {
+    vPan.currentTime = t.s + off;
+    if (f.cam) vCam.currentTime = Math.max(0, t.s - f.d + off);
+  }
+}
+const listo = v => new Promise(res => {
+  if (!v.seeking && v.readyState >= 3) return res();
+  const fin = () => { v.removeEventListener("seeked", fin); v.removeEventListener("canplay", fin); res(); };
+  v.addEventListener("seeked", fin); v.addEventListener("canplay", fin); setTimeout(res, 1500);
+});
+// colocar las dos en su punto, esperar a que estén listas y arrancar juntas
+let cambiando = false;
+async function arrancar(i, off) {
+  cambiando = true; vPan.pause(); vCam.pause();
+  mostrar(i, true, off);
+  await Promise.all([listo(vPan), fuenteDe(T[i]).cam ? listo(vCam) : null]);
+  cambiando = false;
+  if (reproduciendo) { vCam.playbackRate = 1; await Promise.all([vPan.play(), vCam.play()].map(p => p.catch(() => {}))); }
+}
+async function reproducirDesde(i, uno, off = 0.02) {
+  if (T[i]?.borrado) { i = vivos().find(k => k > i) ?? -1; off = 0.02; }
+  if (i < 0) return parar();
+  soloTrozo = uno; reproduciendo = true; $("#play").textContent = "❚❚ Pausa";
+  seleccionar(i, true); await arrancar(i, off);
+  requestAnimationFrame(bucle);
+}
+function bucle() {
+  if (!reproduciendo) return;
+  if (cambiando) return requestAnimationFrame(bucle);
+  const t = T[actual], f = fuenteDe(t);
+  // la cámara sigue a la pantalla (el audio bueno manda) sin volver nunca atrás a saltos:
+  // si la pantalla se atasca, la cámara espera; si se desvía poco, acelera o frena
+  if (f.cam) {
+    if (vPan.seeking || vPan.readyState < 3) { if (!vCam.paused) vCam.pause(); }
+    else {
+      if (vCam.paused) vCam.play().catch(() => {});
+      const dif = vCam.currentTime - (vPan.currentTime - f.d);
+      if (Math.abs(dif) > 0.5) vCam.currentTime = vPan.currentTime - f.d;
+      else vCam.playbackRate = Math.abs(dif) < 0.04 ? 1 : (dif > 0 ? 0.9 : 1.1);
+    }
+  }
+  cabezalA(actual, Math.max(0, Math.min(dur(t), vPan.currentTime - t.s))); seguirCabezal();
+  if (vPan.currentTime >= t.e - 0.01) {
+    const sig = vivos().find(k => k > actual);
+    if (soloTrozo || sig === undefined) return parar();
+    seleccionar(sig, true); arrancar(sig, 0.02);
+  }
+  requestAnimationFrame(bucle);
+}
+function parar() {
+  reproduciendo = false; [vPan, vCam].forEach(v => v.pause());
+  $("#play").textContent = "▶ Reproducir";
+}
+
+/* ---------- edición ---------- */
+let tGuardar = null, pendiente = null;
+let pasado = [], futuro = [];          // historia de este bloque para deshacer / rehacer
+const foto = () => JSON.stringify({ T, sel });
+function antes() {  // foto ANTES de cada cambio, para deshacer
+  pasado.push(foto()); if (pasado.length > 200) pasado.shift(); futuro = []; botonesHistoria(); }
+function botonesHistoria() { $("#deshacer").disabled = !pasado.length; $("#rehacer").disabled = !futuro.length; }
+function volverA(desde, hacia) {
+  if (!desde.length) return;
+  hacia.push(foto()); const f = JSON.parse(desde.pop());
+  T = f.T; parar(); cambiado(); seleccionar(Math.min(f.sel, T.length - 1), true); botonesHistoria();
+  $("#estadoGuardado").textContent = desde === pasado ? "· deshecho" : "· rehecho";
+}
+$("#deshacer").onclick = () => volverA(pasado, futuro);
+$("#rehacer").onclick = () => volverA(futuro, pasado);
+function cambiado() {
+  pintar(); seleccionar(sel, false);
+  $("#estadoGuardado").textContent = "· guardando…";
+  clearTimeout(tGuardar);
+  const b = B, lista = T;   // el bloque de ESTE cambio, aunque luego cambie de bloque
+  pendiente = async () => {
+    pendiente = null;
+    await api(`/api/guardar?b=${b}`, { trozos: lista });
+    if (b === B) $("#estadoGuardado").textContent = "· cambios guardados";
+    const o = [...$("#bloque").options].find(o => o.value === b); if (o) o.textContent = `${b} · editado`;
+  };
+  tGuardar = setTimeout(pendiente, 400);
+}
+function plano(p) {
+  if (cargando) return;
+  if (sel < 0 || T[sel].plano === p) return; if (p !== "pantalla" && !fuenteDe(T[sel]).cam) return;
+  antes(); T[sel].plano = p; cambiado();
+}
+async function cortar() {
+  if (cargando) return;
+  const { i, off } = pos, t = T[i];
+  if (!t || off < 0.1 || dur(t) - off < 0.1) {   // demasiado pegado a un borde
+    $("#estadoGuardado").textContent = "· pon el cabezal dentro del trozo para cortar"; return;
+  }
+  parar(); antes();
+  const c = +(t.s + off).toFixed(3);
+  const a = { ...t, e: c }, b = { ...t, s: c };
+  T.splice(i, 1, a, b);
+  try {
+    const [ta, tb] = await api("/api/textos", { trozos: [a, b] });
+    a.texto = ta.texto; b.texto = tb.texto;
+  } catch (e) {}
+  cambiado(); seleccionar(i + 1, true); cabezalA(i + 1, 0);
+  $("#estadoGuardado").textContent = "· trozo cortado en dos";
+}
+function borrar() { if (cargando || sel < 0) return; antes(); T[sel].borrado = !T[sel].borrado; cambiado(); }
+
+$("#lista").addEventListener("click", e => { const f = e.target.closest(".fila"); if (f) { parar(); seleccionar(+f.dataset.i, false); } });
+$("#lista").addEventListener("dblclick", e => { const f = e.target.closest(".fila"); if (f) reproducirDesde(+f.dataset.i, true); });
+document.querySelectorAll(".planos button").forEach(b => b.onclick = () => plano(b.dataset.plano));
+document.querySelectorAll("[data-recorte]").forEach(b => b.onclick = () => {
+  if (cargando || sel < 0) return; const t = T[sel], k = b.dataset.recorte, d = +b.dataset.d;
+  const nuevo = +(t[k] + d).toFixed(2);
+  if ((k === "s" && nuevo >= t.e - 0.15) || (k === "e" && nuevo <= t.s + 0.15)) return;
+  antes();
+  if (k === "s") t.s = Math.max(0, nuevo);
+  if (k === "e") t.e = nuevo;
+  cambiado(); mostrar(sel, true);
+});
+$("#borrar").onclick = borrar;
+$("#cortar").onclick = cortar;
+$("#aplicarSig").onclick = () => {
+  if (cargando || sel < 0 || !T[sel + 1]) return; antes(); const p = T[sel].plano, viejo = T[sel + 1]?.plano;
+  for (let k = sel + 1; k < T.length && T[k].plano === viejo; k++) if (p === "pantalla" || fuenteDe(T[k]).cam) T[k].plano = p;
+  cambiado();
+};
+$("#play").onclick = () => reproduciendo ? parar()
+  : (pos.i === sel ? reproducirDesde(pos.i, false, pos.off) : reproducirDesde(sel < 0 ? 0 : sel, false));
+$("#playTrozo").onclick = () => reproducirDesde(sel, true);
+$("#bloque").onchange = e => cargar(e.target.value);
+$("#restablecer").onclick = async () => {
+  if (!confirm("¿Descartar tus cambios de este bloque y volver al montaje calculado?")) return;
+  await api(`/api/restablecer?b=${B}`, {}); cargar(B);
+};
+$("#renderizar").onclick = async () => {
+  clearTimeout(tGuardar); await api(`/api/guardar?b=${B}`, { trozos: T });
+  const r = await api(`/api/renderizar?b=${B}`, {}); if (!r.ok) { alert(r.error); return; }
+  estadoRender();
+};
+async function estadoRender() {
+  const r = await api(`/api/render?b=${B}`); const p = $("#panelRender");
+  if (!r.estado) { p.hidden = true; $("#renderizar").disabled = false; return; }
+  p.hidden = false;
+  const pct = r.total ? Math.min(100, 100 * r.hechos / r.total) : 0;
+  $("#barraRender").style.width = (r.estado.startsWith("listo") ? 100 : pct) + "%";
+  const en = r.estado === "montando" || r.estado === "verificando";
+  $("#renderizar").disabled = en;
+  $("#aviso").textContent = {
+    montando: `Montando… ${r.hechos} de ${r.total} trozos`, verificando: "Verificando los cortes…",
+    error: "Ha fallado el render. Mira renders/" + B + ".log",
+  }[r.estado] || `Listo: ${r.destino}` + (r.avisos?.length ? `\n\nAvisos del verificador (escúchalos):\n${r.avisos.join("\n")}` : "");
+  if (en) setTimeout(estadoRender, 2000);
+}
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault(); return e.shiftKey ? volverA(futuro, pasado) : volverA(pasado, futuro);
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") { e.preventDefault(); return cortar(); }
+  if (e.metaKey || e.ctrlKey) return;
+  if (e.key.toLowerCase() === "c") return cortar();
+  if (e.key === "+" || e.key === "=") return $("#zoomMas").click();
+  if (e.key === "-") return $("#zoomMenos").click();
+  if (e.key === "0") return ponerZoom(1);
+  if (e.code === "Space") { e.preventDefault(); $("#play").click(); }
+  else if (e.key === "ArrowRight") { parar(); seleccionar(Math.min(T.length - 1, sel + 1), true); }
+  else if (e.key === "ArrowLeft") { parar(); seleccionar(Math.max(0, sel - 1), true); }
+  else if (e.key === "1") plano("cara"); else if (e.key === "2") plano("pip"); else if (e.key === "3") plano("pantalla");
+  else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); borrar(); }
+});
+function ajustarEscenario() {
+  const sec = $("#escenario").parentElement, esc = $("#escenario");
+  let resto = 0;
+  for (const h of sec.children) if (h !== esc) resto += h.offsetHeight + parseFloat(getComputedStyle(h).marginTop) + parseFloat(getComputedStyle(h).marginBottom);
+  const alto = Math.max(160, sec.clientHeight - resto - 4);
+  esc.style.width = Math.min(sec.clientWidth, alto * 16 / 9) + "px";
+}
+ajustarEscenario();
+window.addEventListener("resize", () => { ajustarEscenario(); if (sel >= 0) encuadre(T[sel]); dibujar(); });
+async function proxies() {
+  const p = await api("/api/proxies");
+  if (p.total && p.hechos < p.total) {
+    $("#estadoProxies").textContent = `· vista previa ${p.hechos}/${p.total}`;
+    setTimeout(proxies, 5000);
+  } else if (p.total) {
+    $("#estadoProxies").textContent = "· vista previa fluida lista (recarga si ya estabas reproduciendo)";
+    setTimeout(() => $("#estadoProxies").textContent = "", 8000);
+  } else setTimeout(proxies, 2000);
+}
+cargarBloques(); proxies();
+</script>
+</body>
+</html>

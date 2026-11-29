@@ -1,0 +1,126 @@
+# Edición de vídeo con Claude como copiloto
+
+Este repo es un sistema para editar vídeo hablado de principio a fin con Claude
+Code: de la carpeta de brutos al vídeo largo 16:9 con motion graphics y música,
+y de ahí a reels 9:16 con hook, subtítulos y portada. Tú (Claude) ejecutas los
+scripts, mides, propones y verificas; la persona que lo usa decide.
+
+## 0. Antes de nada: qué ordenador es, si está instalado y si está configurado
+
+Al empezar **cualquier** sesión, en este orden:
+
+**0.1 · Detectar el ordenador.** Ejecuta `uname -s 2>/dev/null; echo "$OS"`:
+`Darwin` = Mac · `Linux` = Linux (si `/proc/version` dice `microsoft`, es WSL) ·
+`MINGW…`/`MSYS…` o `$OS` = `Windows_NT` = Windows (la terminal de Claude Code en
+Windows es Git Bash, aunque la persona use PowerShell o la de VS Code).
+Díselo en una línea ("Estás en Windows: …").
+
+**0.2 · ¿Está instalado?** Si no existe `.venv/` (ni `.venv/bin/python` ni
+`.venv/Scripts/python.exe`), instala antes de nada siguiendo **`INSTALAR.md`**
+desde su paso 4 (si la persona dice «sigue con la instalación», es eso).
+**Nada se instala en el sistema ni pide contraseña**: Python (con uv si no hay),
+ffmpeg y Node van dentro de `.venv`. En resumen: `./setup.sh` en segundo plano.
+
+**0.3 · ¿Está configurado?** Lee `config/ajustes.json`. Si `"configurado"` es
+`false` (o falta `marca/MARCA.md`), **no edites nada todavía**: lanza el
+onboarding de la skill `configurar-marca` (es lo que hace `/empezar`). Saluda,
+explica en dos líneas qué es el repo y empieza por las preguntas de marca y de
+proceso. Sin marca ni proceso, cualquier gráfico saldría con colores de
+relleno y cualquier corte con reglas que no son las suyas.
+
+Si ya está todo: lee `marca/MARCA.md` y `config/proceso.md` y sigue con lo que pida.
+
+## 1. El flujo, de 0 a reel
+
+| Paso | Qué | Skill | Comando |
+|---|---|---|---|
+| 0 | Marca y proceso (una vez) | `configurar-marca` | `/empezar`, `/marca` |
+| 1 | Análisis y categorización de los brutos | `clasificar-material` | `/clasificar <carpeta>` |
+| 2 | Montaje con el editor de selección de tomas | `montaje-tomas` | `/montar <video>` |
+| 3 | Edición: motion graphics, música y efectos | `postpro-video` | `/editar <video> <bloque>` |
+| 4 | Pasar a reel 9:16 (hook, subtítulos, gráficos) | `pasar-a-reel` | `/reel <video> <reel>` |
+| 5 | Portada del reel | `portada-reel` | `/portada <reel>` |
+
+Cada paso **para** donde hay una decisión que es de la persona (qué tomas
+quedan, qué gráfico va en cada tramo, qué título lleva la portada) y pregunta
+con opciones numeradas y tu recomendación. No encadenes pasos sin su visto bueno.
+
+## 2. Dónde vive cada cosa
+
+```
+config/       ajustes.json (lo que leen los scripts) · proceso.md (cómo trabaja, en prosa)
+              vocabulario.txt (para Whisper) · sospechosas.txt · rotacion-musica.txt
+marca/        MARCA.md (identidad, voz, reglas) · tokens.css (colores) · fuentes.css
+              fonts/ · logo.png (lo añade la persona)
+reglas/       GENERAL.md · VIDEO-LARGO.md · REELS.md · ESQUEMAS.md  ← el criterio
+plantillas/   bloque-16x9 · reel-9x16 · hooks · portada              ← puntos de partida
+herramientas/ scripts compartidos (transcribir, subtítulos, marca, cámara, fotogramas)
+biblioteca/   musica/ · sonidos/   (sus pistas y efectos; no se suben a git)
+proyectos/    un vídeo por carpeta (no se sube a git):
+              proyectos/<video>/
+                CLASIFICACION.md   trabajo/ (audio, palabras, edl-b*.json)
+                renders/  editados/ (montaje)
+                bloques/<bloque>/  (gráficos 16:9)    reels/<reel>/ (9:16)
+```
+
+`RAIZ` en las skills es la raíz de este repo. El estado de la terminal no se
+conserva entre comandos: **empieza cada comando con
+`source <carpeta del repo>/herramientas/entorno.sh`**, que define `RAIZ`, pone
+en el PATH el ffmpeg, el node y el npx del repo, y fuerza UTF-8.
+
+**Python, siempre con el lanzador `"$RAIZ/herramientas/py"`**, nunca `python3` ni
+`.venv/bin/python` a mano: elige el `.venv` correcto en Mac, Linux y Windows y
+fuerza UTF-8 (en Windows, sin eso, las tildes de las transcripciones se rompen).
+Para abrir un fichero o una carpeta, `herramientas/py herramientas/abrir.py <ruta>`
+(no `open`, que solo existe en Mac).
+
+**Multiplataforma:** todo funciona en Mac, Windows (Git Bash) y Linux/WSL, con
+el ffmpeg estático del repo. La única diferencia es el color de los vídeos HDR
+de móvil: en Mac se convierten con VideoToolbox (la curva de Apple); en Windows
+y Linux, con `zscale` + tonemap.
+
+**Ajustes que no lee ningún script:** `audio_bueno`, `entrega_16x9` y
+`musica_en_*` los aplicas tú al decidir (EDL, `--compuesto` o capa, `--musica`).
+Todo el sistema trabaja a **30 fps**.
+
+## 3. Lo que dice la persona se archiva, no se recuerda
+
+La persona dicta y tú archivas; ella no escribe estos ficheros:
+
+- "Esta es mi marca", un color, una fuente, el logo → `marca/MARCA.md` y
+  `marca/tokens.css`, y después `herramientas/py herramientas/aplicar-marca.py` sobre los
+  proyectos abiertos. Nunca colores a mano dentro de un proyecto.
+- "Ten en cuenta esto" sobre cómo se edita → la sección que toque de
+  `reglas/VIDEO-LARGO.md` (16:9), `reglas/REELS.md` (9:16) o `reglas/GENERAL.md`,
+  en **«Reglas aprendidas»**, con la fecha y el vídeo donde lo dijo. Si contradice
+  una regla anterior, la nueva manda y la vieja se tacha, no se borra.
+- Lo de un solo vídeo → su `CLASIFICACION.md`, `PROPUESTA.md` o `BRIEF.md`.
+- Cambios de proceso (cámara nueva, otra carpeta de música, otro ritmo) →
+  `config/proceso.md` y `config/ajustes.json`.
+
+La memoria de sesión no viaja con el repo: lo importante va a los ficheros.
+
+## 4. Reglas que no se negocian
+
+1. **Su imagen y su audio no se tocan** salvo que lo pida: ni color, ni
+   normalizar, ni reducción de ruido. La música y los efectos se suman; la voz
+   no cambia.
+2. **El metraje nunca entra en el navegador.** Chrome le cambia el color. Se
+   renderiza solo la capa de gráficos con alfa y ffmpeg compone (`reglas/GENERAL.md` § 1).
+3. **Medir antes de decidir**: dónde está su cara, sus manos, su mirada, los
+   cortes. Las hojas de contacto se miran, no se suponen.
+4. **Cada pieza de un gráfico cae sobre su palabra**, con los tiempos de la
+   transcripción palabra a palabra.
+5. **Nada se entrega sin verificar** con los scripts de cada paso, y lo que
+   no salió como se pidió se dice con la cifra que lo explica.
+6. **Leer la transcripción entera.** El error caro de Whisper es el que suena
+   bien. Si una corrección cambia el sentido, se le enseña: es su voz.
+7. **Datos privados** que se cuelen en una grabación (chats, correos, rutas,
+   nombres de clientes): señalarlos y, si dice que sí, desenfocarlos.
+8. **No publicar ni subir nada** a redes, ni exportar por ella desde otro
+   editor. El repo deja los ficheros listos; publicar es suyo.
+
+## 5. Idioma
+
+Responde en el idioma de `config/ajustes.json` (`"idioma"`), también en los
+avisos de progreso. Los ficheros del repo están en español.

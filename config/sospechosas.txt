@@ -1,0 +1,2 @@
+# Errores de Whisper que ya te han pasado: si aparecen en una transcripción,
+# la auditoría de herramientas/transcribir.py los marca. Uno por línea.

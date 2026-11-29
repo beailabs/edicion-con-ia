@@ -1,0 +1,6 @@
+# Vocabulario propio para Whisper: nombres, marcas, herramientas y términos que
+# dices a menudo. Uno por línea (o varios separados por comas). Lo rellena
+# Claude en el onboarding y lo amplía cuando Whisper falla un término.
+# Ejemplo:
+# Mi Marca, mimarca.com
+# Notion, Figma, Claude

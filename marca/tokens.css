@@ -1,0 +1,35 @@
+/* marca: SIN CONFIGURAR — lo rellena Claude en el onboarding (/empezar o /marca).
+ *
+ * Única fuente de verdad de los colores. Los scripts y las plantillas leen de
+ * aquí; nuevo-proyecto.py y aplicar-marca.py lo copian dentro de cada
+ * index.html (el lint de HyperFrames exige los estilos dentro del proyecto).
+ * Cambia un valor aquí y vuelve a pasar aplicar-marca.py: no edites colores
+ * a mano en cada proyecto.
+ */
+:root {
+  /* superficies */
+  --fondo: #111114;        /* pantallas completas, relleno del 9:16 */
+  --superficie: #1d1d22;   /* tarjetas */
+  --pieza: #2a2a31;        /* piezas dentro de una tarjeta */
+  --borde: #3a3a44;
+  /* texto */
+  --texto: #ffffff;
+  --texto-suave: #b8b8c4;
+  --tinta: #111114;        /* texto sobre fondo claro y contorno de subtítulos */
+  /* marca */
+  --acento: #4f7cff;       /* color principal */
+  --acento-2: #9db4ff;     /* secundario */
+  --resalte: #e6ecff;      /* línea pequeña del hook, insignias, resaltes */
+  --sobre-acento: #ffffff; /* texto encima de --acento */
+  /* estados */
+  --si: #22c55e;
+  --no: #ef4444;
+  --aviso: #f59e0b;
+  /* marcas sobre grabaciones de pantalla (suelen ser claras) */
+  --marca-pantalla: #1f3fbf;
+  /* velo del hook: solo R, G, B (se usa como rgba(var(--velo), .8)) */
+  --velo: 17, 17, 20;
+  /* tipografía */
+  --fuente: "Inter";
+  --fuente-codigo: "JetBrains Mono";
+}

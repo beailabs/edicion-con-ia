@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>{{NOMBRE}}</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="datos.js"></script>
+    <style>
+      /* MARCA:INICIO — lo escribe herramientas/aplicar-marca.py desde marca/. No lo edites aquí. */
+      /* MARCA:FIN */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      body { font-family: var(--fuente), sans-serif; color: var(--texto); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      #a-roll { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      .capa { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+      /* tarjeta lateral: columna derecha, por encima de las manos (medirlo con medir-clips.py) */
+      .tarjeta { position: absolute; left: 1340px; top: 120px; width: 520px; padding: 28px 30px;
+        background: linear-gradient(160deg, var(--pieza), var(--superficie)); border: 2px solid var(--borde);
+        border-radius: 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+      .tarjeta h3 { font-weight: 900; font-size: 40px; letter-spacing: -0.01em; margin-bottom: 18px; }
+      .fila { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+      .ficha { width: 64px; height: 64px; border-radius: 18px; background: var(--acento); display: flex;
+        align-items: center; justify-content: center; font-weight: 900; font-size: 34px; color: var(--sobre-acento); }
+      .fila span { font-weight: 700; font-size: 32px; color: var(--texto-suave); }
+
+      /* término: caja llena del acento + una línea de qué es */
+      .termino { position: absolute; left: 1340px; top: 120px; }
+      .termino .caja { display: inline-block; background: var(--acento); color: var(--sobre-acento); border-radius: 14px;
+        padding: 12px 22px; font-weight: 900; font-size: 44px; letter-spacing: -0.01em; }
+      .termino .def { margin-top: 12px; width: 520px; font-size: 28px; line-height: 1.3; color: var(--texto-suave); }
+
+      /* pantalla completa: fondo de marca vivo (retícula + dos luces) y logo siempre */
+      .completa { background: var(--fondo); overflow: hidden; }
+      .reticula { position: absolute; inset: 0;
+        background: radial-gradient(rgba(255, 255, 255, .07) 1.5px, transparent 1.6px) 0 0 / 34px 34px; }
+      .luz { position: absolute; width: 900px; height: 900px; border-radius: 50%; filter: blur(60px); opacity: .35; }
+      .luz.a { background: var(--acento); left: -200px; top: -300px; }
+      .luz.b { background: var(--acento-2); right: -250px; bottom: -350px; }
+      .titular { position: absolute; left: 160px; right: 160px; top: 380px; text-align: center;
+        font-weight: 900; font-size: 96px; line-height: 1.05; letter-spacing: -0.03em; }
+      .titular em { font-style: normal; color: var(--acento-2); }
+      .logo { position: absolute; right: 56px; bottom: 44px; width: 168px; }
+
+      /* marca sobre una grabación de pantalla: solo en tramos quietos */
+      .marca { position: absolute; border: 5px solid var(--marca-pantalla); border-radius: 12px;
+        box-shadow: 0 0 0 4px rgba(0, 0, 0, .12); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="20" data-fps="30">
+      <!-- grabación: solo para previsualizar; construir-capa.sh la quita -->
+      <video id="a-roll" src="assets/{{NOMBRE}}-completo.mov" width="1920" height="1080" data-start="0" data-duration="20" data-track-index="0" muted playsinline></video>
+      <!-- su audio: solo para previsualizar -->
+      <audio id="a-roll-audio" src="assets/{{NOMBRE}}-completo.mov" data-start="0" data-duration="20" data-track-index="9" data-volume="1"></audio>
+
+      <div class="clip capa" id="c-tarjeta" data-start="1.2" data-duration="4.8" data-track-index="2">
+        <div class="tarjeta" id="tarjeta">
+          <h3>Tres pasos</h3>
+          <div class="fila" id="f1"><div class="ficha">1</div><span>Graba</span></div>
+          <div class="fila" id="f2"><div class="ficha">2</div><span>Monta</span></div>
+          <div class="fila" id="f3"><div class="ficha">3</div><span>Publica</span></div>
+        </div>
+      </div>
+
+      <div class="clip capa" id="c-termino" data-start="7" data-duration="3" data-track-index="3">
+        <div class="termino" id="termino"><span class="caja">Término</span><p class="def">Una línea corta de qué es.</p></div>
+      </div>
+
+      <div class="clip capa completa" id="c-completa" data-start="10" data-duration="5" data-track-index="1">
+        <div class="reticula"></div><div class="luz a" id="luz-a"></div><div class="luz b" id="luz-b"></div>
+        <h2 class="titular" id="titular">Un titular <em>a pantalla completa</em></h2>
+        <img class="logo" src="assets/logo.png" alt="logo">
+      </div>
+
+      <div class="clip capa" id="c-marca" data-start="16" data-duration="3" data-track-index="2">
+        <div class="marca" id="marca" style="left: 600px; top: 300px; width: 420px; height: 120px;"></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var D = window.DATOS, T = D.T;
+        function construye() {
+          var tl = gsap.timeline({ paused: true });
+          // tarjeta: entra girando en 3D desde la derecha; la primera fila con ella, las demás sobre su palabra
+          tl.fromTo("#tarjeta", { opacity: 0, x: 60, rotationY: 55, transformPerspective: 1200 },
+                                { opacity: 1, x: 0, rotationY: 0, transformPerspective: 1200, duration: 0.65, ease: "power3.out", immediateRender: false }, T.tarjeta);
+          ["#f1", "#f2", "#f3"].forEach(function (id, k) {
+            var t = [T.pieza1, T.pieza2, T.pieza3][k];
+            tl.fromTo(id, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, k === 0 ? T.tarjeta : t);
+          });
+          tl.fromTo("#tarjeta", { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power2.in", immediateRender: false }, T.tarjetaSale - 0.2);
+          // término
+          tl.fromTo("#termino", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out", immediateRender: false }, T.termino);
+          // pantalla completa: entra en seco en su corte; las luces derivan
+          tl.fromTo("#titular", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out", immediateRender: false }, T.completa + 0.1);
+          tl.fromTo("#luz-a", { x: 0, y: 0 }, { x: 160, y: 90, duration: 5, ease: "sine.inOut", immediateRender: false }, T.completa);
+          tl.fromTo("#luz-b", { x: 0, y: 0 }, { x: -140, y: -70, duration: 5, ease: "sine.inOut", immediateRender: false }, T.completa);
+          // marca: aparece con un pequeño latido
+          tl.fromTo("#marca", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, T.marca);
+          window.__timelines["main"] = tl;
+          if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+        }
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(construye); else construye();
+      })();
+    </script>
+  </body>
+</html>

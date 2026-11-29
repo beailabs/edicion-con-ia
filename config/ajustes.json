@@ -1,0 +1,36 @@
+{
+  "_LEEME": "Ajustes que leen los scripts. Los rellena Claude en el onboarding (/empezar) a partir de tus respuestas; config/proceso.md explica cada uno en prosa. Mientras configurado sea false, Claude no edita nada: primero pregunta.",
+  "configurado": false,
+
+  "tema_canal": "",
+  "idioma": "es",
+  "fps": 30,
+
+  "_grabacion": "Cómo se reconoce cada fichero de la carpeta de brutos (expresiones regulares sobre el nombre). audio_bueno: 'pantalla' si grabas cámara + pantalla con el micro en el ordenador; 'camara' si solo hay cámara o el micro va a la cámara.",
+  "camara_patron": "^(IMG_|DSC|C\\d{4}|GX|GH|MVI_|PXL_|VID_)",
+  "pantalla_patron": "^\\d{4}-\\d{2}-\\d{2}[ _]\\d{2}[-.]\\d{2}[-.]\\d{2}",
+  "audio_bueno": "pantalla",
+  "camara_giro": "auto",
+
+  "_cortes": "Ritmo: silencio más largo que se deja (s) y aire antes/después de cada frase. umbral_voz_db: null = automático por grabación.",
+  "silencio_max": 0.12,
+  "aire_antes": 0.03,
+  "aire_despues": 0.05,
+  "umbral_voz_db": null,
+
+  "_entrega": "uhd: montar a 3840x2160. entrega_16x9: 'compuesto' (vídeo terminado) o 'capa' (capa con alfa para montarla en tu editor).",
+  "uhd": false,
+  "entrega_16x9": "compuesto",
+
+  "_audio": "Carpetas de música y efectos (relativas a la raíz o absolutas). La música se coloca N LU por debajo de la voz, con ducking.",
+  "musica": "biblioteca/musica",
+  "sonidos": "biblioteca/sonidos",
+  "musica_db_bajo_voz": 24,
+  "musica_en_video_largo": false,
+  "musica_en_reels": true,
+  "sfx_db": -14,
+
+  "_herramientas": "Versión fijada de HyperFrames y modelo de Whisper para las palabras.",
+  "hyperframes": "0.8.62",
+  "modelo_whisper": "deepdml/faster-whisper-large-v3-turbo-ct2"
+}

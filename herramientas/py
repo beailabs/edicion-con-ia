@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Lanza el Python del repo en cualquier sistema:
+#   herramientas/py <script.py> [args]
+# Mac/Linux: .venv/bin/python · Windows (Git Bash): .venv/Scripts/python.exe
+# Pone en el PATH los ejecutables del repo (ffmpeg, ffprobe, node, npx del .venv)
+# y fuerza UTF-8 (en Windows Python abriría los ficheros en cp1252 y romperían las tildes).
+R="$(cd "$(dirname "$0")/.." && pwd)"
+export PATH="$R/.venv/bin:$R/.venv/Scripts:$PATH"
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
+for p in "$R/.venv/bin/python" "$R/.venv/Scripts/python.exe"; do
+  [ -x "$p" ] && exec "$p" "$@"
+done
+# antes de instalar: el Python del sistema (3.9+) o uv, que trae el suyo sin administrador
+for p in python3 python py; do
+  if command -v "$p" >/dev/null 2>&1 && "$p" -c "import sys; sys.exit(sys.version_info < (3, 9))" >/dev/null 2>&1; then
+    exec "$p" "$@"
+  fi
+done
+for u in "$(command -v uv 2>/dev/null)" "$HOME/.local/bin/uv" "$HOME/.local/bin/uv.exe"; do
+  [ -n "$u" ] && [ -x "$u" ] && exec "$u" run --no-project --python 3.12 python "$@"
+done
+echo "ERROR: no hay Python. Instala uv (sin administrador) y repite:" >&2
+echo "  Mac/Linux: curl -LsSf https://astral.sh/uv/install.sh | sh" >&2
+echo '  Windows:   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"' >&2
+exit 1
