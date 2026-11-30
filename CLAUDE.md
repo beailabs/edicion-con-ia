@@ -28,6 +28,13 @@ explica en dos líneas qué es el repo y empieza por las preguntas de marca y de
 proceso. Sin marca ni proceso, cualquier gráfico saldría con colores de
 relleno y cualquier corte con reglas que no son las suyas.
 
+**El onboarding empieza siempre de cero.** No busques su marca por tu cuenta:
+ni en otras carpetas o repos del ordenador, ni en tu memoria, en un
+`CLAUDE.md` global, en skills instaladas o en conversaciones anteriores, ni
+en internet. No supongas quién es ni qué marca tiene. La marca sale **solo**
+de lo que responde en el onboarding y de lo que te pase ella (su manual, su
+logo, una web que te dé).
+
 Si ya está todo: lee `marca/MARCA.md` y `config/proceso.md` y sigue con lo que pida.
 
 ## 1. El flujo, de 0 a reel
