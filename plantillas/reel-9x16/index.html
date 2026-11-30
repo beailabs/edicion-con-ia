@@ -16,19 +16,21 @@
       .capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
 
       /* hooks (plantillas/hooks/README.md) */
-      /* ---------- A · Editorial sin caja: velo + línea pequeña + clave grande con trazo de rotulador ---------- */
-      .velo { position: absolute; left: 0; top: 0; width: 1080px; height: 760px;
-        background: linear-gradient(180deg, rgba(var(--velo), .84) 0%, rgba(var(--velo), .58) 45%, rgba(var(--velo), 0) 100%); }
-      .hookA { position: absolute; left: 64px; width: 952px; top: 150px; display: flex; flex-direction: column; gap: 6px; }
-      .a1 { display: block; font-weight: 700; font-size: 64px; line-height: 1.08; letter-spacing: -0.02em; color: var(--resalte); white-space: nowrap; }
-      .a2 { display: block; font-weight: 900; font-size: 128px; line-height: 1.02; letter-spacing: -0.035em; color: var(--texto); white-space: nowrap; }
-      .mk { background-image: linear-gradient(var(--acento), var(--acento)); background-repeat: no-repeat;
-        background-position: 0 82%; background-size: 100% 34%; padding: 0 8px; margin-left: -8px; }
+      /* ---------- A · Etiqueta + titular: píldora del acento con la entrada y la clave centrada, que sube desde una máscara ---------- */
+      .velo { position: absolute; left: 0; top: 0; width: 1080px; height: 680px;
+        background: linear-gradient(180deg, rgba(var(--velo), .72) 0%, rgba(var(--velo), .42) 50%, rgba(var(--velo), 0) 100%); }
+      .hookA { position: absolute; left: 0; width: 1080px; top: 150px; display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; }
+      .a1 { display: inline-block; font-weight: 700; font-size: 44px; line-height: 1.1; letter-spacing: -0.005em; color: var(--sobre-acento);
+        background: var(--acento); border-radius: 999px; padding: 12px 32px 14px; white-space: nowrap; box-shadow: 0 10px 26px rgba(0, 0, 0, .28); }
+      .a2 { display: block; overflow: hidden; padding: 0 20px 12px; font-weight: 900; font-size: 128px; line-height: 1.02; letter-spacing: -0.035em;
+        color: var(--texto); white-space: nowrap; text-shadow: 0 6px 22px rgba(0, 0, 0, .35); }
+      .mk { display: inline-block; } /* la clave: es lo que sube dentro de .a2 */
       
       /* ---------- B · Tarjeta clara única. Se monta añadiendo .hookB al .hookA ---------- */
       .hookA.hookB { left: 60px; width: auto; max-width: 960px; background: var(--texto); border-radius: 30px;
         padding: 28px 40px 34px; box-shadow: 0 18px 40px rgba(0, 0, 0, .30); gap: 2px; }
-      .hookB .a1 { color: var(--tinta); }
+      .hookB .a1 { color: var(--tinta); background: none; padding: 0; box-shadow: none; }
+      .hookB .a2 { overflow: visible; padding: 0; text-shadow: none; }
       .hookB .a2 { color: var(--acento); }
       .hookB .mk { background-image: none; padding: 0; margin: 0; }
       .velo.no { display: none; }
@@ -111,13 +113,12 @@
           return cuerpo;
         }
         function construye() {
-          window.__medidas = { a1: ajusta(".a1", 930, 64, 44), a2: ajusta(".a2", 920, 128, 72), subtitulos: ajusta(".sub-linea", 900, 62, 40) };
+          window.__medidas = { a1: ajusta(".a1", 860, 44, 32), a2: ajusta(".a2", 900, 128, 72), subtitulos: ajusta(".sub-linea", 900, 62, 40) };
           var tl = gsap.timeline({ paused: true });
           // hook A
           tl.fromTo("#e1-velo", {opacity:0}, {opacity:1,duration:.3,ease:"power2.out"}, 0);
-          tl.fromTo("#e1-0", {opacity:0,y:18}, {opacity:1,y:0,duration:.32,ease:"expo.out"}, 0.04);
-          tl.fromTo("#e1-1", {opacity:0,y:26}, {opacity:1,y:0,duration:.36,ease:"expo.out"}, 0.14);
-          tl.fromTo("#e1-mk", {backgroundSize:"0% 34%"}, {backgroundSize:"100% 34%",duration:.42,ease:"power3.inOut"}, 0.34);
+          tl.fromTo("#e1-0", {opacity:0,scale:.82}, {opacity:1,scale:1,duration:.34,ease:"back.out(2)"}, 0.04);
+          tl.fromTo("#e1-mk", {yPercent:110}, {yPercent:0,duration:.48,ease:"expo.out"}, 0.18); // la clave sube desde la máscara
           tl.fromTo("#e1 .hookA, #e1-velo", {opacity:1}, {opacity:0,duration:.25,ease:"power2.in",immediateRender:false}, 3.75);
           // término
           tl.fromTo("#term", {opacity:0,y:16}, {opacity:1,y:0,duration:.35,ease:"expo.out",immediateRender:false}, 5.0);
