@@ -21,6 +21,12 @@ Esta skill es el procedimiento; esos ficheros son el criterio, y mandan ellos.
 `S="$RAIZ/.claude/skills/postpro-video/scripts"`, `H="$RAIZ/herramientas"`,
 `PY="$RAIZ/herramientas/py"`, `HFV` = `hyperframes` de `config/ajustes.json`.
 
+Se puede entrar aquí sin los pasos 1 y 2: con el bloque montado, con un
+vídeo suyo o con clips sueltos. Si no hay proyecto, `nuevo-proyecto.py` lo
+crea (nombre del fichero si no da otro). Si el vídeo **no tiene voz**, sáltate
+la transcripción (1.3): la propuesta va sobre la imagen (qué gráfico, qué
+música, qué efectos en cada tramo) y díselo.
+
 ## Paso 1 · Propuesta (y parar)
 
 ### 1.1 Proyecto

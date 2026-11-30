@@ -42,8 +42,12 @@ con Git for Windows, que es lo que pide su instalador).
 | 4 | **Pasar a reel** | `/reel <video>` | reels 9:16 con la cara centrada, hook, subtítulos, términos y esquemas |
 | 5 | **Portada** | `/portada <reel>` | portada 1080×1920 con el título dentro del recorte 3:4 del perfil |
 
-Cada paso se para donde hay una decisión tuya. Nada se publica ni se sube a
-ninguna red: el repo deja los ficheros listos.
+**Puedes empezar por cualquier paso**: pídele un reel, unos gráficos o una
+portada con lo que tengas, aunque no hayas pasado por los anteriores. Si el
+material no encaja, Claude te pregunta qué quieres hacer (proyecto nuevo,
+añadirlo a uno que ya tienes…) en vez de decirte que no se puede. Cada paso se
+para donde hay una decisión tuya. Nada se publica ni se sube a ninguna red: el
+repo deja los ficheros listos.
 
 ## Requisitos
 

@@ -1,6 +1,6 @@
 ---
 name: montaje-tomas
-description: "Paso 2 del flujo - monta el vídeo desde los brutos ya clasificados - elige tomas, quita silencios sin cortar nunca encima de la voz, alterna cara completa / pantalla con cuadradito / solo pantalla, y abre el editor local de selección de tomas (línea de tiempo con onda, borrar y recuperar tomas, cambiar plano, recortar, cortar, previsualizar, renderizar). Úsala cuando la persona diga \"monta el vídeo\", \"vamos con el montaje\", \"abre el editor\", \"quiero elegir las tomas\", \"renderiza el bloque\", o con /montar. Necesita el CLASIFICACION.md aprobado del paso 1 (clasificar-material)."
+description: "Paso 2 del flujo - monta el vídeo desde los brutos ya clasificados - elige tomas, quita silencios sin cortar nunca encima de la voz, alterna cara completa / pantalla con cuadradito / solo pantalla, y abre el editor local de selección de tomas (línea de tiempo con onda, borrar y recuperar tomas, cambiar plano, recortar, cortar, previsualizar, renderizar). Úsala cuando la persona diga \"monta el vídeo\", \"vamos con el montaje\", \"abre el editor\", \"quiero elegir las tomas\", \"renderiza el bloque\", o con /montar. Lo normal es partir del CLASIFICACION.md del paso 1, pero se puede entrar directamente: si no lo hay, prepara solo lo mínimo y monta."
 ---
 
 # Montaje con el editor de selección de tomas
@@ -11,12 +11,34 @@ montas, verificas y le avisas de lo que no cuadre.
 
 ## Antes de nada
 
-- `proyectos/<video>/CLASIFICACION.md` con sus **Decisiones**. Si no hay,
-  vuelve al paso 1.
+- Lo normal: `proyectos/<video>/CLASIFICACION.md` con sus **Decisiones**.
+  Si no hay, **no la mandes al paso 1**: sigue «Entrar sin el paso 1».
 - Lee `reglas/GENERAL.md` § Montaje y `config/proceso.md` (tomas, ritmo, planos).
 - Los scripts se lanzan **desde `proyectos/<video>/trabajo/`** con el Python
   del repo. `S="$RAIZ/.claude/skills/montaje-tomas/scripts"`,
   `C="$RAIZ/.claude/skills/clasificar-material/scripts"`, `PY="$RAIZ/herramientas/py"`.
+
+## Entrar sin el paso 1
+
+Si pide montar sin haber clasificado (o sin proyecto), prepara tú lo mínimo,
+sin la clasificación completa:
+
+1. Crea `proyectos/<video>/` (nombre del fichero o de la carpeta, en
+   minúsculas con guiones) con `trabajo/` y `renders/`, y díselo.
+2. Desde `trabajo/`, `clasificar.py "<carpeta de brutos>"` **sin**
+   `--transcribir`: deja `audio/`, `inventario.json` y `pares.json`, que es lo
+   que leen `palabras.py` y `montar.py`. Si pasa un fichero suelto, crea
+   `trabajo/brutos/` con un enlace a él (`ln -s`) y pasa esa carpeta.
+3. Sigue con «1. Palabras precisas» y monta todo el material en un solo
+   bloque (`b01-<video>`) en orden de grabación, aplicando las reglas de abajo
+   (la última toma completa, etc.). Si hay algo que solo ella puede decidir
+   (dos tomas sin ganadora clara), pregúntalo.
+
+**Si no es vídeo hablado** (un clip animado, un recurso sin voz), no hay
+tomas que elegir ni silencios que quitar: no lo montes por tu cuenta.
+Pregúntale qué quiere hacer con él (`CLAUDE.md` § 1, «Se entra por cualquier
+paso»): un reel o unos gráficos con él, añadirlo como inserto a otro vídeo
+(corte con `"entero"` en su EDL), o solo dejarlo convertido a 30 fps y 1080p.
 
 ## Las reglas del montaje (por defecto; `config/proceso.md` manda)
 

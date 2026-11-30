@@ -22,7 +22,7 @@ desde su paso 4 (si la persona dice «sigue con la instalación», es eso).
 ffmpeg y Node van dentro de `.venv`. En resumen: `./setup.sh` en segundo plano.
 
 **0.3 · ¿Está configurado?** Lee `config/ajustes.json`. Si `"configurado"` es
-`false` (o falta `marca/MARCA.md`), **no edites nada todavía**: lanza el
+`false` (o falta `marca/MARCA.md`) y no ha pedido nada concreto, lanza el
 onboarding de la skill `configurar-marca` (es lo que hace `/empezar`). Saluda,
 explica en dos líneas qué es el repo y pregunta lo primero **cómo se llama su
 marca o canal y de qué va**; después, el resto de preguntas de marca y de
@@ -52,6 +52,41 @@ Si ya está todo: lee `marca/MARCA.md` y `config/proceso.md` y sigue con lo que 
 Cada paso **para** donde hay una decisión que es de la persona (qué tomas
 quedan, qué gráfico va en cada tramo, qué título lleva la portada) y pregunta
 con opciones numeradas y tu recomendación. No encadenes pasos sin su visto bueno.
+
+### Se entra por cualquier paso
+
+La tabla es un **mapa, no una cola**. La persona puede pedir directamente un
+reel, unos gráficos o una portada sin haber pasado por los pasos de antes, y
+tiene que ser lo más fácil posible para ella:
+
+1. **Nunca contestes con un «no se puede».** Si lo que pide no encaja con el
+   paso (no hay proyecto, no hay `CLASIFICACION.md`, el material no es vídeo
+   hablado, es un clip suelto…), di en una línea qué ves y pregúntale **qué
+   quiere hacer** con AskUserQuestion, con tu recomendación primero. Por
+   ejemplo, con un clip animado de 8 s sin voz:
+   - empezar un **proyecto nuevo** con este clip y hacer directamente lo que
+     pide (un reel con música y texto, gráficos encima…);
+   - añadirlo a un **proyecto que ya existe** como inserto o recurso;
+   - solo **dejarlo preparado** (convertido) para usarlo después.
+2. **Lo mecánico lo haces tú, sin preguntar y sin pararte**:
+   - Si no existe `proyectos/<video>/`, créalo (nombre corto en minúsculas
+     con guiones, sacado del fichero o de lo que diga) y díselo en una línea.
+   - Si el paso necesita algo que deja otro paso (audio extraído, palabras,
+     un EDL), genera solo eso: no la mandes a hacer el paso entero.
+   - Las conversiones técnicas (30 fps, 1080p, HDR → SDR, rotación) nunca son
+     motivo para no empezar: las hacen los scripts de cada paso o una copia
+     de trabajo en `proyectos/<video>/trabajo/`. Los originales no se tocan.
+3. **Sin voz o sin cara, se salta lo que no aplica**: sin voz no hay
+   transcripción, cortes por silencios ni subtítulos (se avisa y se sigue);
+   sin cara, el reencuadre va centrado o al centro de la acción.
+4. **Lo que sí se mantiene**: las reglas del § 4 y parar en cada decisión
+   que es suya. Entrar por cualquier paso no es encadenar pasos sin preguntar.
+
+**Sin configurar** (`"configurado": false`) y pide algo concreto: no la
+obligues a hacer el onboarding entero antes. Pregúntale: configurar la marca
+ahora (unos minutos) o **seguir con los valores por defecto** y configurarla
+después. Si elige seguir, usa la marca por defecto de la plantilla, apúntalo y
+recuérdaselo al entregar.
 
 ## 2. Dónde vive cada cosa
 
