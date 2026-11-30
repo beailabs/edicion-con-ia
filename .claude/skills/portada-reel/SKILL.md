@@ -7,6 +7,11 @@ description: "Paso 5 del flujo - portada (cover / miniatura) de un reel 9:16 par
 
 Se entrega **solo la imagen**: PNG 1080×1920. El reel no se toca.
 
+Vale con cualquier vídeo, aunque no haya reel ni proyecto: si no hay, crea
+`proyectos/<video>/` con el nombre del fichero y guarda ahí la portada. Si el
+vídeo no tiene cara (una animación, una pantalla), el fotograma es el más
+claro y representativo: díselo.
+
 ## 1. El fotograma
 
 - Siempre de la **toma de cámara original** (o del vídeo base del reel si no

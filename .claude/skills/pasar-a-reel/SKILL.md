@@ -54,7 +54,21 @@ $PY $S/caras.py assets/<reel>-base.mov 1 | $PY -c "import json,sys; c=[x[1] for 
 
 La cara tiene que salir en **cx ≈ 540**. Si no, corrige el `cx` del tramo.
 
-**Desde un vertical**: cópialo a `assets/<reel>-base.mov` (o `.mp4`).
+**Desde un vertical**: si ya es 1080×1920 a 30 fps, cópialo a
+`assets/<reel>-base.mov` (o `.mp4`). Si no, hazle la base con
+`base-desde-169.py` y un solo tramo `["cara", 0, <dur>, <ancho/2>]`: lo pasa a
+1080×1920 y 30 fps etiquetado en bt709. Es una conversión técnica: no se pregunta.
+
+**Desde cualquier otro clip** (horizontal suelto, cuadrado, una animación
+generada): también vale, por el mismo camino. Si no hay proyecto, créalo con
+el nombre del fichero. **La base, siempre con `base-desde-169.py`**, nunca con
+un ffmpeg a mano: sin las etiquetas de color bt709, `verificar-reel.sh` da un
+desvío de color de ~2 niveles y falla. Si `caras.py` no encuentra cara, el
+`cx` del tramo es el centro de la acción (míralo en una hoja; si no se mueve
+de sitio, el centro del clip). Si la fuente es más pequeña que 1080 de ancho
+tras el recorte (un 720p da un 9:16 de 405 px), se amplía y pierde nitidez:
+díselo. Si **no tiene voz**, sáltate «3. Transcribir» y «6. Subtítulos»: el
+hook va escrito y la música lleva el ritmo; díselo.
 
 ## 2. Medir
 

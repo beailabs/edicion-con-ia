@@ -7,12 +7,14 @@ description: "Paso 1 del flujo - analiza y categoriza una carpeta de brutos de v
 
 El trabajo es **entender todo el material antes de cortar nada**: qué hay,
 qué va con qué, qué se dice en cada toma, qué está repetido, qué sobra, qué
-falta. Sale un `CLASIFICACION.md` que la persona aprueba. Nada se monta sin eso.
+falta. Sale un `CLASIFICACION.md` que la persona aprueba. Es el camino
+recomendado para un vídeo largo con muchos brutos, pero no es obligatorio: si
+pide montar o editar directamente, los otros pasos preparan solo lo mínimo.
 
 ## Antes de nada
 
-- `config/ajustes.json` con `"configurado": true`. Si no, primero la skill
-  `configurar-marca`.
+- `config/ajustes.json` con `"configurado": true`. Si no, pregúntale si
+  configura la marca ahora o sigue con los valores por defecto (`CLAUDE.md` § 1).
 - Lee `config/proceso.md` (cómo graba) y `reglas/GENERAL.md`.
 - Si ya existe `proyectos/<video>/CLASIFICACION.md`, el vídeo está a medias:
   léelo y sigue desde donde se quedó.

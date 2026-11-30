@@ -1,6 +1,6 @@
 ---
 name: configurar-marca
-description: "Onboarding del repo de edición - pregunta por la marca (primero si ya tiene brand book, logo, colores y tipografía, y los usa; si no, la crea: nombre, voz, colores, fuentes, logo, estilo de hook y subtítulos) y por el proceso de grabación y edición (cámara, pantalla, micro, nombres de ficheros, entrega, ritmo, música), y lo archiva en marca/ y config/. Úsala SIEMPRE al empezar si config/ajustes.json tiene \"configurado\" false o falta marca/MARCA.md, cuando la persona diga \"empezar\", \"configurar\", \"esta es mi marca\", \"cambia mis colores / mi logo / mi fuente\", o cuando cambie cómo graba (otra cámara, otro micro, otra carpeta). Es el paso 0: ninguna otra skill edita nada sin esto."
+description: "Onboarding del repo de edición - pregunta por la marca (primero si ya tiene brand book, logo, colores y tipografía, y los usa; si no, la crea: nombre, voz, colores, fuentes, logo, estilo de hook y subtítulos) y por el proceso de grabación y edición (cámara, pantalla, micro, nombres de ficheros, entrega, ritmo, música), y lo archiva en marca/ y config/. Úsala al empezar si config/ajustes.json tiene \"configurado\" false o falta marca/MARCA.md (si pide algo concreto antes, pregúntale si configura ahora o sigue con los valores por defecto), cuando la persona diga \"empezar\", \"configurar\", \"esta es mi marca\", \"cambia mis colores / mi logo / mi fuente\", o cuando cambie cómo graba (otra cámara, otro micro, otra carpeta). Es el paso 0."
 ---
 
 # Configurar marca y proceso
