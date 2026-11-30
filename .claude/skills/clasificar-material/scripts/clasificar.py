@@ -225,7 +225,7 @@ def main():
     print(f"{len(cams)} cámaras · {len(pans)} pantallas · "
           f"{sum(x['tipo'] == 'imagen' for x in inv)} imágenes · otros: {[x['fichero'] for x in inv if x['tipo'] == 'otro']}")
     if any(c.get("hdr") for c in cams):
-        print("cámara en HDR (HLG/Dolby Vision): montar.py la pasa a SDR (VideoToolbox en macOS)")
+        print("cámara en HDR (HLG/Dolby Vision): se pasa a SDR al montar (en Mac con macOS, una vez por toma, en cache/sdr/)")
     if not pans:
         print("no hay grabaciones de pantalla: cada cámara es su propia fuente (su audio es el bueno)")
     for x in pares:

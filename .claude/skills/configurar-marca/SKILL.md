@@ -132,7 +132,7 @@ el arreglo; decide ella.
    mírala. De ahí salen `camara_patron` y `pantalla_patron` (expresiones
    regulares sobre el nombre). Prueba que casan con `herramientas/py -c`.
 4. ¿Graba con un móvil en HDR (iPhone: HLG / Dolby Vision)? Si sí, el montaje
-   lo pasa a SDR (VideoToolbox en Mac; `zscale` de ffmpeg en Windows y Linux): compruébalo con `ffprobe`.
+   lo pasa a SDR (en Mac con la conversión del propio macOS, `avconvert`; `zscale` de ffmpeg en Windows y Linux): compruébalo con `ffprobe`.
 5. ¿Repite frases cuando se equivoca? Entonces la regla por defecto es **la
    última toma completa**; en el editor se pueden elegir otras.
 

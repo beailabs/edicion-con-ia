@@ -98,7 +98,7 @@ def miniatura(bloque, fuente, s, plano):
     if not os.path.exists(out):
         t = s + 0.3
         if plano == "cara" and f.get("cam"):
-            montar.PEL = carpeta(e); src = montar.buscar(f["cam"])
+            montar.PEL = carpeta(e); src = montar.sdr(montar.buscar(f["cam"]))
             opc, filtro = montar.entrada_cam(src, 1920, 1080)
             subprocess.run(["ffmpeg", "-v", "error", "-y", *opc, "-ss", f"{max(0, t - f.get('d', 0)):.2f}", "-i", src,
                             "-frames:v", "1", "-vf", filtro + ",scale=320:180", out], capture_output=True)
@@ -138,6 +138,8 @@ def hacer_proxies():
                 cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", "fps=30,scale=1920:1080",
                        *venc, "-g", "15", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", tmp]
             else:
+                if tipo == "cam":
+                    src = montar.sdr(src)
                 opc, filtro = montar.entrada_cam(src, 1920, 1080)
                 cmd = ["ffmpeg", "-v", "error", "-y", *opc, "-i", src, "-vf", filtro + ",fps=30",
                        *(["-an"] if tipo == "cam" else ["-c:a", "aac", "-b:a", "128k"]),

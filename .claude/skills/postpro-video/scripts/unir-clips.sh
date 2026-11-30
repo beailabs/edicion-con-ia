@@ -44,7 +44,7 @@ fi
 [ "${#LISTA[@]}" -gt 0 ] || { echo "ERROR: no hay clips en $ORIGEN"; exit 1; }
 echo "== ${#LISTA[@]} clips"
 
-FPS_RAW="$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "${LISTA[0]}")"
+FPS_RAW="$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 "${LISTA[0]}" | head -1)"
 FPS="$("$PY" -c "import sys; a,b=sys.argv[1].split('/'); print(round(int(a)/int(b)))" "$FPS_RAW")"
 SPF=$((48000 / FPS))   # muestras por fotograma: 1600 a 30 fps
 [ "$FPS" = "30" ] || echo "   AVISO: los clips van a $FPS fps, no a 30. El canal es a 30."
@@ -57,12 +57,20 @@ for c in "${LISTA[@]}"; do
   dst="$PROY/trabajo/clips/$i.mov"
   rm -f "$dst"; ln "$c" "$dst" 2>/dev/null || cp "$c" "$dst"
   printf '%d\t%s\n' "$i" "$c" >> "$PROY/trabajo/clips.txt"
-  nf=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$dst")
+  # imagen: en Mac, si el clip es HDR (iPhone), la copia SDR de macOS (herramientas/camara.py);
+  # el audio sigue saliendo del original
+  vsrc="$("$PY" "$RAIZ/herramientas/camara.py" "$c")"
+  vdst="clips/$i.mov"
+  if [ "$vsrc" != "$c" ]; then
+    rm -f "$PROY/trabajo/clips/$i.sdr.mov"; ln "$vsrc" "$PROY/trabajo/clips/$i.sdr.mov" 2>/dev/null || cp "$vsrc" "$PROY/trabajo/clips/$i.sdr.mov"
+    vdst="clips/$i.sdr.mov"
+  fi
+  nf=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of default=nw=1:nk=1 "$PROY/trabajo/$vdst" | head -1)
   echo "$i $acc" >> "$PROY/cortes.txt"
   ffmpeg -v error -y -i "$dst" -vn -af "aresample=48000,apad,atrim=end_sample=$((nf*SPF))" \
     -ac 2 -c:a pcm_s16le "$PROY/trabajo/wav/$i.wav"
   # rutas relativas a la lista (las absolutas de Git Bash no las entiende el ffmpeg de Windows)
-  echo "file 'clips/$i.mov'" >> "$PROY/trabajo/vlist.txt"
+  echo "file '$vdst'" >> "$PROY/trabajo/vlist.txt"
   echo "file 'wav/$i.wav'" >> "$PROY/trabajo/alist.txt"
   acc=$((acc+nf))
   printf '   %3d  %6d fot.  %s\n' "$i" "$nf" "$(basename "$c")"
@@ -79,7 +87,7 @@ ffmpeg -v error -y -f concat -safe 0 -i "$PROY/trabajo/vlist.txt" -i "$PROY/trab
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a pcm_s16le "$SALIDA"
 
 # ---- 4. comprobar: fotogramas x SPF == muestras ----
-NF_OUT=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$SALIDA")
+NF_OUT=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of default=nw=1:nk=1 "$SALIDA" | head -1)
 NS_OUT=$(ffprobe -v error -select_streams a:0 -show_entries stream=duration_ts -of csv=p=0 "$SALIDA")
 DUR=$("$PY" -c "print(f'{$NF_OUT/$FPS:.3f}')")
 echo

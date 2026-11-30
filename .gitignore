@@ -22,6 +22,7 @@ biblioteca/musica/*
 biblioteca/sonidos/*
 !biblioteca/sonidos/README.md
 config/rotacion-musica.txt
+cache/
 marca/manual/
 __pycache__/
 *.pyc
