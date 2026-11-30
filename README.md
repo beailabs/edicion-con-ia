@@ -102,8 +102,8 @@ proyectos/         un vídeo por carpeta (no se sube a git)
 
 - Gráficos con [HyperFrames](https://github.com/heygen-com/hyperframes) y GSAP.
 - Transcripción con [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
-- Fuentes incluidas: [Inter](https://github.com/rsms/inter) y
-  [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), con licencia SIL
+- Fuentes incluidas: [Archivo](https://github.com/Omnibus-Type/Archivo) e
+  [IBM Plex Mono](https://github.com/IBM/plex), con licencia SIL
   Open Font License (`marca/fonts/LICENSE-*.txt`).
 
 ## Licencia

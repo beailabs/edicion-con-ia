@@ -30,6 +30,6 @@
   /* velo del hook: solo R, G, B (se usa como rgba(var(--velo), .8)) */
   --velo: 17, 17, 20;
   /* tipografía */
-  --fuente: "Inter";
-  --fuente-codigo: "JetBrains Mono";
+  --fuente: "Archivo";
+  --fuente-codigo: "IBM Plex Mono";
 }

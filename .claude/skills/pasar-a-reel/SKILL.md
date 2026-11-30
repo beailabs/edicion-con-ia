@@ -105,8 +105,8 @@ términos, 4 subtítulos, 9 audio.
 Para saber qué cuerpo de letra cabe de verdad:
 
 ```bash
-$PY $H/cuerpo-maximo.py --fonts assets/fonts --fuente Inter-900 --ancho 900 "la clave"
-$PY $H/cuerpo-maximo.py --fonts assets/fonts --fuente Inter-700 --ancho 860 "La frase de entrada"   # hook A: va en la píldora
+$PY $H/cuerpo-maximo.py --fonts assets/fonts --fuente Archivo-900 --ancho 900 "la clave"
+$PY $H/cuerpo-maximo.py --fonts assets/fonts --fuente Archivo-700 --ancho 860 "La frase de entrada"   # hook A: va en la píldora
 ```
 
 Si el cuerpo pedido no cabe, ajusta al máximo y **di la cifra real**.

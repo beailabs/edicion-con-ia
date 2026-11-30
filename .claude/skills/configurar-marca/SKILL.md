@@ -46,7 +46,7 @@ salir con cinco ficheros rellenos y una prueba visual aprobada:
    bordes, texto suave, resalte, velo) **derívalos tú** y enséñaselos.
    Comprueba el contraste del texto sobre el fondo y sobre el acento (≥ 4,5:1);
    si no llega, ajusta y díselo.
-3. **Fuentes**: por defecto Inter (400/700/900) y JetBrains Mono para código,
+3. **Fuentes**: por defecto Archivo (400/700/900) e IBM Plex Mono para código,
    ya incluidas (licencia OFL en `marca/fonts/`). Si quiere otra, pídele los
    `.woff2` (o descárgalos de una fuente con licencia libre si te lo pide),
    ponlos en `marca/fonts/` y reescribe `marca/fuentes.css` y `--fuente` en
