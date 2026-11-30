@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cuanto cuerpo de letra entra de verdad en un ancho dado.
 
-    herramientas/py herramientas/cuerpo-maximo.py --fuente Inter-900 --ancho 900 "Primera línea del hook" "la clave"
-    herramientas/py herramientas/cuerpo-maximo.py --fuente Inter-700 --ancho 741 --tracking 0.14 --caja 120 "EVENTO"
+    herramientas/py herramientas/cuerpo-maximo.py --fuente Archivo-900 --ancho 900 "Primera línea del hook" "la clave"
+    herramientas/py herramientas/cuerpo-maximo.py --fuente Archivo-700 --ancho 741 --tracking 0.14 --caja 120 "EVENTO"
 
 Existe porque el punto 6 de REELS.md dice que las cotas de altura de mayuscula
 que pide un brief **casi nunca caben**, y que hay que ajustar al maximo que
@@ -29,14 +29,14 @@ Necesita fontTools: herramientas/py (lo instala setup.sh)
 """
 import argparse, pathlib, sys
 
-CAP_INTER = 1490 / 2048        # altura de mayuscula de Inter, del propio OS/2
+CAP_DEFECTO = 0.7             # si la fuente no trae sCapHeight en su OS/2
 ALTO_REEL = 1920
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("textos", nargs="+")
-    ap.add_argument("--fuente", default="Inter-900",
+    ap.add_argument("--fuente", default="Archivo-900",
                     help="nombre del .woff2 sin extension, en assets/fonts/")
     ap.add_argument("--fonts", default="assets/fonts", help="carpeta de fuentes del proyecto")
     ap.add_argument("--ancho", type=float, required=True, help="ancho util en px")
@@ -57,7 +57,7 @@ def main():
     f = TTFont(ruta)
     upm, hm, cm = f["head"].unitsPerEm, f["hmtx"], f.getBestCmap()
     cap = getattr(f["OS/2"], "sCapHeight", None)
-    cap = cap / upm if cap else CAP_INTER
+    cap = cap / upm if cap else CAP_DEFECTO
 
     def em(t, tracking):
         ancho = sum(hm[cm[ord(c)]][0] for c in t if ord(c) in cm) / upm
