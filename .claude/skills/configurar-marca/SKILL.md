@@ -34,10 +34,23 @@ salir con cinco ficheros rellenos y una prueba visual aprobada:
 - **Todo tiene un valor por defecto razonable** (abajo). Si dice "lo que
   veas", usa el defecto y dilo.
 
+## Lo primero de todo: cómo se llama y de qué va
+
+Antes de cualquier otra pregunta de marca, y **sola**, en texto libre (no
+con AskUserQuestion: no hay opciones que darle):
+
+> ¿Cómo se llama tu marca o tu canal, y de qué va? En una o dos frases: de
+> qué hablas y para quién.
+
+Espera la respuesta antes de seguir. Todo lo demás (voz, colores, estilo,
+vocabulario) se decide a partir de esto. Va a `tema_canal` de los ajustes
+(es el contexto que recibe Whisper) y a *Quién es* en `MARCA.md`. Si en la
+respuesta ya dice algo de lo que viene después (idioma, formatos, que tiene
+manual), apúntalo y no se lo vuelvas a preguntar.
+
 ## Tanda 1 · Quién es y qué hace
 
-1. Nombre de la marca o del canal, y en una frase de qué va y para quién
-   (va a `tema_canal` de los ajustes: es el contexto que recibe Whisper).
+1. Si de su respuesta no queda claro para quién es, pregúntalo aquí.
 2. Idioma de los vídeos y de los textos en pantalla.
 3. Voz del copy en pantalla: primera persona del singular ("Sígueme") o del
    plural ("Síguenos"); tono (directo, cercano, técnico, divertido…).

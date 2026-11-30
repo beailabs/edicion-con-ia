@@ -12,8 +12,9 @@ Sigue `CLAUDE.md` § 0 en orden:
    en segundo plano.
 3. **Configura**: invoca la skill `configurar-marca` y sigue su procedimiento
    entero. Explica en dos líneas qué hace el repo (de los brutos al vídeo largo
-   con motion graphics y música, y de ahí a reels con portada) y pregunta por la
-   marca y el proceso por tandas cortas, con tu recomendación en cada pregunta.
+   con motion graphics y música, y de ahí a reels con portada). La primera
+   pregunta, sola, es **cómo se llama su marca o canal y de qué va**; después,
+   la marca y el proceso por tandas cortas, con tu recomendación en cada pregunta.
    Termina con la prueba de marca aprobada y `config/ajustes.json` en
    `"configurado": true`.
 
