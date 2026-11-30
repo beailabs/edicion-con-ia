@@ -7,11 +7,11 @@ Cuál es tu estilo por defecto lo decides en el onboarding (`config/proceso.md`)
 
 | | Cuándo |
 |---|---|
-| **A** · Editorial sin caja | Por defecto, con la persona a cámara: velo que baja desde arriba, línea pequeña y la clave grande con trazo de rotulador |
+| **A** · Etiqueta + titular | Por defecto, con la persona a cámara: velo suave arriba, la frase de entrada en una píldora del acento y la clave grande y centrada, que sube desde una máscara |
 | **B** · Tarjeta clara | Respaldo: si la A no se lee (el hook cae encima de un gráfico, un plano partido o un fondo recargado) |
 | **C** · Rotulador | Más energía, estilo nativo de TikTok/Reels |
 
-Siempre dos líneas: arriba la frase de entrada (pequeña) y abajo **la clave**
+Siempre dos líneas: arriba la frase de entrada (pequeña, en la píldora) y abajo **la clave**
 (grande): la palabra o el sintagma que engancha. El cuerpo se ajusta solo con
 `ajusta()` de la plantilla para que ninguna línea se salga.
 
@@ -24,9 +24,8 @@ Siempre dos líneas: arriba la frase de entrada (pequeña) y abajo **la clave**
 ```
 ```js
 tl.fromTo("#e1-velo", {opacity:0}, {opacity:1,duration:.3,ease:"power2.out"}, 0);
-tl.fromTo("#e1-0", {opacity:0,y:18}, {opacity:1,y:0,duration:.32,ease:"expo.out"}, 0.04);
-tl.fromTo("#e1-1", {opacity:0,y:26}, {opacity:1,y:0,duration:.36,ease:"expo.out"}, 0.14);
-tl.fromTo("#e1-mk", {backgroundSize:"0% 34%"}, {backgroundSize:"100% 34%",duration:.42,ease:"power3.inOut"}, 0.34); // el trazo se dibuja
+tl.fromTo("#e1-0", {opacity:0,scale:.82}, {opacity:1,scale:1,duration:.34,ease:"back.out(2)"}, 0.04);
+tl.fromTo("#e1-mk", {yPercent:110}, {yPercent:0,duration:.48,ease:"expo.out"}, 0.18); // la clave sube desde la máscara
 tl.fromTo("#e1 .hookA, #e1-velo", {opacity:1}, {opacity:0,duration:.25,ease:"power2.in",immediateRender:false}, 4.0 - 0.25);
 ```
 

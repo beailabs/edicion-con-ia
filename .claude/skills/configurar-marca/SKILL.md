@@ -52,7 +52,7 @@ salir con cinco ficheros rellenos y una prueba visual aprobada:
    ponlos en `marca/fonts/` y reescribe `marca/fuentes.css` y `--fuente` en
    `tokens.css`. Nada de `<link>` a Google Fonts: el render tiene que ser local.
 4. **Estilo**: sobrio y editorial, enérgico estilo TikTok, técnico… Y el
-   **hook por defecto** de los reels: A (sin caja, con velo), B (tarjeta
+   **hook por defecto** de los reels: A (etiqueta + titular centrado), B (tarjeta
    clara) o C (rotulador). Enséñale `plantillas/hooks/README.md`.
 5. **Subtítulos** de los reels: contorno sin caja (defecto) o caja; si
    resaltar los términos en el color de acento; posición (por defecto, entre
