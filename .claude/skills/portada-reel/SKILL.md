@@ -53,12 +53,12 @@ franja de arriba queda bajo el velo, y es lo esperado.
 ## 4. Generar y comprobar
 
 ```bash
-"$RAIZ/.claude/skills/portada-reel/scripts/portada.py" <toma> <segundo> "<línea pequeña>" "<clave|segunda línea>" \
-    proyectos/<video>/reels/<reel>/portada.png [cx]
+"$RAIZ/herramientas/py" "$RAIZ/.claude/skills/portada-reel/scripts/portada.py" <toma> <segundo> "<línea pequeña>" "<clave|segunda línea>" \
+    proyectos/<video>/reels/<reel>/portada.png [cx] [--logo] [--foto <jpg 1080x1920>]
 ```
 
-(`CON_LOGO=1` delante para añadir el logo; `FOTO=<jpg 1080x1920>` para usar
-un fotograma ya preparado.) Genera también `portada-control-3x4.jpg` con el
+(`--logo` añade el logo; `--foto <jpg 1080x1920>` usa un fotograma ya
+preparado en vez de sacarlo de la toma.) Genera también `portada-control-3x4.jpg` con el
 recorte 3:4 en rojo. **Míralo antes de entregar**: título dentro, cara dentro
 y sin tapar, letras legibles a tamaño móvil.
 
