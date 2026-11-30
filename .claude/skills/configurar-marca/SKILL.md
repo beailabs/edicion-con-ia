@@ -19,9 +19,14 @@ salir con cinco ficheros rellenos y una prueba visual aprobada:
 
 ## Cómo preguntar
 
+- **Empieza siempre de cero.** No rebusques su marca: nada de mirar otras
+  carpetas o repos del ordenador, tu memoria, un `CLAUDE.md` global, skills
+  instaladas, conversaciones anteriores ni internet, y no supongas quién es
+  aunque creas saberlo. Lo único que cuenta es lo que contesta aquí y lo que
+  te pasa ella.
 - **Pocas preguntas de cada vez** (AskUserQuestion, 3-4 por tanda, cada una
   con tu recomendación primero). Nunca un formulario de 25 campos.
-- **Deduce antes de preguntar.** Si te pasa una web, un logo o un vídeo suyo,
+- **Deduce de lo que te pasa, antes de preguntar.** Si te pasa una web, un logo o un vídeo suyo,
   saca de ahí colores, tipografía y tono y pregúntale solo si lo confirma.
   Si te pasa una carpeta de brutos, mira los nombres de los ficheros
   (`ls`) y sus metadatos (`ffprobe`) para deducir cámara, pantalla, HDR,
