@@ -54,10 +54,10 @@ $PY $S/caras.py assets/<reel>-base.mov 1 | $PY -c "import json,sys; c=[x[1] for 
 
 La cara tiene que salir en **cx ≈ 540**. Si no, corrige el `cx` del tramo.
 
-**Desde un vertical**: si ya es 1080×1920 a 30 fps, cópialo a
+**Desde un vertical**: si ya es 1080×1920 a 30 fps y no es HDR (los de iPhone suelen serlo), cópialo a
 `assets/<reel>-base.mov` (o `.mp4`). Si no, hazle la base con
 `base-desde-169.py` y un solo tramo `["cara", 0, <dur>, <ancho/2>]`: lo pasa a
-1080×1920 y 30 fps etiquetado en bt709. Es una conversión técnica: no se pregunta.
+1080×1920 y 30 fps etiquetado en bt709 (si es HDR, en Mac con la conversión de macOS). Es una conversión técnica: no se pregunta.
 
 **Desde cualquier otro clip** (horizontal suelto, cuadrado, una animación
 generada): también vale, por el mismo camino. Si no hay proyecto, créalo con

@@ -7,7 +7,7 @@ Cada miniatura lleva el segundo en el nombre del orden: fila a fila, de izquierd
 a derecha, empezando en <inicio> y avanzando 1/fps segundos."""
 import math, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from camara import info, entrada_cam  # noqa: E402
+from camara import info, sdr, entrada_cam  # noqa: E402
 
 v, out = sys.argv[1], sys.argv[2]
 ss = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
@@ -18,6 +18,7 @@ if dur is None:
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", v],
                                capture_output=True, text=True).stdout) - ss
 n = max(1, int(dur * fps)); filas = math.ceil(n / cols)
+v = sdr(v)                                  # HDR en Mac: la copia SDR de macOS
 i = info(v); vert = (i["rot"] in (90, 270)) != (i["h"] > i["w"])
 W, H = (1080, 1920) if vert else (1920, 1080)
 opc, filtro = entrada_cam(v, W, H)

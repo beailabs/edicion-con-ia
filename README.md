@@ -58,8 +58,9 @@ repo deja los ficheros listos.
 - Unos **3 GB libres**: el modelo de Whisper (~1,5 GB, en `~/.cache/huggingface`),
   ffmpeg y Node (~300 MB) y el navegador de HyperFrames (en `~/.cache/hyperframes`).
 - Todo el sistema trabaja a **30 fps**.
-- Color de los vídeos HDR del móvil: VideoToolbox en Mac (la curva de Apple),
-  `zscale` en Windows y Linux.
+- Color de los vídeos HDR del móvil (iPhone): en Mac los convierte el propio
+  macOS, como al exportar, una vez por toma (copia en `cache/sdr/`, que puedes
+  borrar cuando acabes el vídeo); `zscale` en Windows y Linux.
 - En WSL, guarda los vídeos dentro de Linux (`~/videos`), no en `/mnt/c`.
 
 ## Instalación a mano

@@ -32,14 +32,14 @@ Lee audio/<base>.wav y palabras/<base>.fw.json (palabras.py) de la carpeta actua
 - En "pip"/"pantalla" NO se cortan los silencios con acción en pantalla
   (clics, menús, escribir): se mide el cambio entre fotogramas y esos tramos
   se conservan. Un spinner o el cursor solo no cuentan (UMBRAL de píxeles).
-- Cámara HDR (HLG / Dolby Vision del móvil) → SDR bt709 con VideoToolbox
-  (scale_vt, macOS), girada según sus metadatos. Sin HDR, decodificación normal.
+- Cámara HDR (HLG / Dolby Vision del móvil) → SDR bt709: en Mac, la copia que
+  hace macOS (avconvert, herramientas/camara.py); en Windows/Linux, zscale. Girada según sus metadatos. Sin HDR, decodificación normal.
 """
 import glob, json, os, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "herramientas"))
 from ajustes import ajustes, umbral_voz  # noqa: E402
-from camara import MAC, info, entrada_cam  # noqa: E402,F401  (editor.py los usa como montar.*)
+from camara import MAC, info, sdr, entrada_cam  # noqa: E402,F401  (editor.py los usa como montar.*)
 
 AJ = ajustes()
 HUECO, ANTES, DESPUES = AJ["silencio_max"], AJ["aire_antes"], AJ["aire_despues"]
@@ -269,7 +269,7 @@ def render_trozo(i, fuente, cam, d, s, e, plano, tmp, masc, cx=960, fundir_ini=T
         cs = s - d
         if cs < 0:
             raise SystemExit(f"{fuente} {s:.2f}: la cámara aún no grababa (cam {cs:.2f})")
-        ruta_cam = buscar(cam)
+        ruta_cam = sdr(buscar(cam))          # HDR en Mac: la copia SDR de macOS (el audio sale de [0])
         opc, cam_f = entrada_cam(ruta_cam, W, H)
         args += [*opc, "-ss", f"{cs:.4f}", "-t", f"{dur + 0.5:.4f}", "-i", ruta_cam]
     pan_f = f"scale={W}:{H}:flags=lanczos,format=yuv420p"

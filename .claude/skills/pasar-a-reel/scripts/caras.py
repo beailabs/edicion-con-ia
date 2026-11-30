@@ -1,8 +1,10 @@
 # Detecta la cara más grande cada N s (OpenCV 4, haar). Uso: <python con opencv-python-headless<5> caras.py video [paso]
 
-import cv2, sys, subprocess, numpy as np, json
+import cv2, sys, os, subprocess, numpy as np, json
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "herramientas"))
+from camara import sdr  # noqa: E402  (HDR en Mac: la copia SDR, con las mismas medidas que la base)
 # uso: caras.py video [paso]  -> por segundo: cx,cy,w (en px de la fuente) de la cara mas grande
-v=sys.argv[1]; paso=float(sys.argv[2]) if len(sys.argv)>2 else 1.0
+v=sdr(sys.argv[1]); paso=float(sys.argv[2]) if len(sys.argv)>2 else 1.0
 cap=cv2.VideoCapture(v); fps=cap.get(5); n=int(cap.get(7)); W=cap.get(3); H=cap.get(4)
 casc=cv2.CascadeClassifier(cv2.data.haarcascades+'haarcascade_frontalface_default.xml')
 out=[]

@@ -52,7 +52,7 @@ y comprueba que cuadran. **Si no cuadran, no se sigue.**
 - Umbral de voz automático por grabación (`herramientas/ajustes.py`); si el
   micro tiene puerta de ruido o la sala es ruidosa y falla, `umbral_voz_db` fijo.
 - Ningún corte encima de la voz: `verificar-cortes.py` sale limpio o no se entrega.
-- Cámara HDR de móvil → SDR: VideoToolbox en Mac, `zscale` + tonemap en Windows y Linux; girada según sus metadatos (o `camara_giro`).
+- Cámara HDR de móvil → SDR: en Mac la conversión de macOS (`avconvert`, copia en `cache/sdr/`), `zscale` + tonemap en Windows y Linux; girada según sus metadatos (o `camara_giro`).
 - Grabaciones de pantalla VFR: fotogramas sueltos con `-ss`, no `fps=` en lote.
 
 ## 6. GSAP y HyperFrames

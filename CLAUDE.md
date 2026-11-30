@@ -99,6 +99,7 @@ reglas/       GENERAL.md · VIDEO-LARGO.md · REELS.md · ESQUEMAS.md  ← el cr
 plantillas/   bloque-16x9 · reel-9x16 · hooks · portada              ← puntos de partida
 herramientas/ scripts compartidos (transcribir, subtítulos, marca, cámara, fotogramas)
 biblioteca/   musica/ · sonidos/   (sus pistas y efectos; no se suben a git)
+cache/sdr/    copias SDR de las tomas HDR del iPhone (Mac; se pueden borrar; no se suben a git)
 proyectos/    un vídeo por carpeta (no se sube a git):
               proyectos/<video>/
                 CLASIFICACION.md   trabajo/ (audio, palabras, edl-b*.json)
@@ -119,8 +120,10 @@ Para abrir un fichero o una carpeta, `herramientas/py herramientas/abrir.py <rut
 
 **Multiplataforma:** todo funciona en Mac, Windows (Git Bash) y Linux/WSL, con
 el ffmpeg estático del repo. La única diferencia es el color de los vídeos HDR
-de móvil: en Mac se convierten con VideoToolbox (la curva de Apple); en Windows
-y Linux, con `zscale` + tonemap.
+de móvil (iPhone): en Mac los convierte el propio macOS (`avconvert`), una vez
+por toma, a una copia SDR en `cache/sdr/` (`herramientas/camara.py`); en Windows
+y Linux, con `zscale` + tonemap. **Toda lectura de imagen de cámara pasa por
+`camara.sdr()`**: si un script lee una toma HDR directamente, sale lavada.
 
 **Ajustes que no lee ningún script:** `audio_bueno`, `entrega_16x9` y
 `musica_en_*` los aplicas tú al decidir (EDL, `--compuesto` o capa, `--musica`).
