@@ -10,15 +10,21 @@ tomas quedan, qué va en cada tramo, qué título lleva la portada.
 
 ## Instalar en un paso
 
-Abre **Claude Code** (en una terminal o en la de VS Code, en cualquier carpeta;
-Mac, Windows o Linux) y pega:
+1. **Crea una carpeta vacía en el Escritorio**, por ejemplo `edicion`. Ahí
+   se instala todo.
+2. **Ábrela en una terminal o en VS Code** (en VS Code: *Archivo → Abrir
+   carpeta…* y luego *Terminal → Nueva terminal*; en Windows también vale clic
+   derecho dentro de la carpeta → *Abrir en Terminal*).
+3. **Abre Claude Code ahí** (escribe `claude`, o la extensión de VS Code con
+   la carpeta abierta) y pega:
 
 ```
 Instala este repo siguiendo su INSTALAR.md: https://github.com/beailabs/edicion-con-ia
 ```
 
-Claude detecta tu ordenador, descarga el repo, lo instala y te pregunta por
-tu marca. **Sin contraseñas ni permisos de administrador**: Python, ffmpeg y
+Claude detecta tu ordenador, descarga el repo **en esa carpeta**, lo instala y
+te pregunta por tu marca. Para usarlo después, abre Claude Code siempre en
+esa misma carpeta. **Sin contraseñas ni permisos de administrador**: Python, ffmpeg y
 Node se instalan dentro de la carpeta del repo, y para desinstalarlo basta con
 borrarla. Las instrucciones que sigue Claude están en [`INSTALAR.md`](INSTALAR.md).
 
@@ -55,7 +61,7 @@ ninguna red: el repo deja los ficheros listos.
 ## Instalación a mano
 
 Si prefieres no pedírselo a Claude: descarga el repo (o **Use this template**
-en GitHub), entra en la carpeta y ejecuta `./setup.sh` (Mac, Linux, Git Bash)
+en GitHub) en una carpeta tuya, por ejemplo en el Escritorio, entra en ella y ejecuta `./setup.sh` (Mac, Linux, Git Bash)
 o `py herramientas\instalar.py` (PowerShell). Sin Python, instala antes
 [uv](https://docs.astral.sh/uv/) (no pide administrador). Después abre Claude
 Code en la carpeta y escribe **`/empezar`**.
