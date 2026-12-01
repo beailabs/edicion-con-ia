@@ -1,5 +1,8 @@
 # Convierte a Claude en tu editor de vídeo
 
+**Claude Code convierte tus grabaciones en bruto en un vídeo de YouTube editado
+y en reels con subtítulos, gráficos y tu marca.**
+
 Un sistema para editar vídeo hablado **con Claude Code como copiloto**: de la
 carpeta de brutos al vídeo largo 16:9 con motion graphics y música, y de ahí
 a reels 9:16 con hook, subtítulos y portada. Con tu marca.
