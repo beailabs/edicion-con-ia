@@ -135,8 +135,8 @@ cache/sdr/         copias en color normal de tus tomas HDR del iPhone (Mac; se p
 ## Quién lo hace
 
 Soy **Beatriz Ruiz**, ingeniera y fundadora de **beailabs**. Trabajo como
-consultora técnica de IA: ayudo a empresas y profesionales a ver dónde les
-sirve la IA, monto el piloto, lo mido y acompaño al equipo para que lo use.
+consultora técnica de IA: ayudo a empresas y profesionales a sacar partido a
+la IA mediante consultoría, implementación de procesos con IA y formación.
 Vengo del mundo del producto (QA y Technical Product Manager), así que todo lo
 pruebo antes de contarlo.
 
