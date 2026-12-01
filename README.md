@@ -117,6 +117,11 @@ proyectos/         un vídeo por carpeta (no se sube a git)
   [IBM Plex Mono](https://github.com/IBM/plex), con licencia SIL
   Open Font License (`marca/fonts/LICENSE-*.txt`).
 
+## Quién lo hace
+
+Plantilla creada por **beailabs**. En el canal de YouTube enseño cómo se usa
+y cómo edito con IA: [youtube.com/@beailabs_tech](https://www.youtube.com/@beailabs_tech).
+
 ## Licencia
 
 [MIT](LICENSE) © beailabs. Úsala, cópiala y adáptala a tu marca.
