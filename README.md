@@ -1,4 +1,4 @@
-# Edita vídeo con IA: de los brutos al reel
+# Convierte a Claude en tu editor de vídeo
 
 Un sistema para editar vídeo hablado **con Claude Code como copiloto**: de la
 carpeta de brutos al vídeo largo 16:9 con motion graphics y música, y de ahí
