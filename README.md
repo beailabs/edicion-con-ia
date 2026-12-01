@@ -1,4 +1,4 @@
-# edicion-con-ia
+# Edita vídeo con IA: de los brutos al reel
 
 Un sistema para editar vídeo hablado **con Claude Code como copiloto**: de la
 carpeta de brutos al vídeo largo 16:9 con motion graphics y música, y de ahí
@@ -7,6 +7,11 @@ a reels 9:16 con hook, subtítulos y portada. Con tu marca.
 Tú grabas y decides. Claude analiza el material, propone, monta, dibuja los
 gráficos, verifica cada render y te pregunta en cada punto que es tuyo: qué
 tomas quedan, qué va en cada tramo, qué título lleva la portada.
+
+> **Optimizada para grabar con iPhone y editar en Mac.** Las tomas del iPhone
+> en HDR (HLG / Dolby Vision) se pasan a color normal con la conversión del
+> propio macOS, la misma que al exportar, así que el vídeo sale con el color
+> que ves en tu Mac. También funciona con otras cámaras y en Windows o Linux.
 
 ## Instalar en un paso
 
@@ -35,7 +40,7 @@ con Git for Windows, que es lo que pide su instalador).
 
 | | Paso | Comando | Qué sale |
 |---|---|---|---|
-| 0 | **Marca y proceso** (una vez) | `/empezar` | tus colores, fuentes, logo, voz y cómo grabas, archivados en `marca/` y `config/` |
+| 0 | **Marca y proceso** (una vez) | `/empezar` | empieza por cómo se llama tu marca y de qué va; si ya tienes brand book, logo, colores o tipografía, los usa; si no, la crea contigo. Todo queda en `marca/` y `config/` |
 | 1 | **Análisis y categorización** | `/clasificar <carpeta>` | `CLASIFICACION.md`: qué se queda, qué es duda, qué sobra, en qué orden, avisos de privacidad |
 | 2 | **Montaje con el editor de tomas** | `/montar <video>` | un editor local en el navegador para elegir tomas, cambiar planos y recortar; mp4 por bloque, sin silencios y sin cortes encima de la voz |
 | 3 | **Motion graphics, efectos y música** | `/editar <video> <bloque>` | propuesta tramo a tramo → gráficos con tu marca (HyperFrames + GSAP), efectos en cada golpe, música con ducking |
@@ -51,7 +56,8 @@ repo deja los ficheros listos.
 
 ## Requisitos
 
-- **Mac, Windows o Linux** (también Windows con WSL).
+- **Mac con iPhone es la combinación para la que está optimizada.** También
+  funciona en Windows y Linux (y Windows con WSL), y con otras cámaras.
 - [Claude Code](https://claude.com/claude-code). Nada más: lo demás se instala
   dentro de la carpeta del repo (Python 3.12 con uv si no tienes, ffmpeg y
   Node estáticos dentro de `.venv`).
@@ -87,10 +93,15 @@ plantillas/        bloque 16:9 · reel 9:16 · hooks · portada
 herramientas/      scripts compartidos (transcripción, subtítulos, marca, cámara)
 biblioteca/        tu música y tus efectos (no se suben a git)
 proyectos/         un vídeo por carpeta (no se sube a git)
+cache/sdr/         copias en color normal de tus tomas HDR del iPhone (Mac; se pueden borrar)
 ```
 
 ## Se adapta a ti
 
+- **Empieza neutra**: el estilo por defecto (hook con etiqueta + titular,
+  fuentes Archivo e IBM Plex Mono, colores) es de la plantilla, no de nadie.
+  En cuanto configuras tu marca, todo sale con la tuya. Claude no busca tu
+  marca por su cuenta: usa solo lo que le cuentas y le pasas.
 - **Tu marca es una sola fuente de verdad**: los colores viven en
   `marca/tokens.css` y todas las plantillas los leen. Cambia un color con
   `/marca` y se aplica a los proyectos abiertos.
@@ -98,7 +109,8 @@ proyectos/         un vídeo por carpeta (no se sube a git)
   archiva con fecha en `reglas/*.md` § Reglas aprendidas. La siguiente vez ya
   lo sabe, aunque cambies de sesión.
 - **Tu forma de grabar**: solo cámara, cámara + grabación de pantalla
-  (tutoriales, sincronizadas por el audio), móvil en HDR, vertical u horizontal.
+  (tutoriales, sincronizadas por el audio), iPhone en HDR, vertical u horizontal,
+  o clips sueltos (también animaciones sin voz, para un reel o como recurso).
 
 ## Principios
 
