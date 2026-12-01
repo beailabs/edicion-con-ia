@@ -131,8 +131,20 @@ cache/sdr/         copias en color normal de tus tomas HDR del iPhone (Mac; se p
 
 ## Quién lo hace
 
-Plantilla creada por **beailabs**. En el canal de YouTube enseño cómo se usa
-y cómo edito con IA: [youtube.com/@beailabs_tech](https://www.youtube.com/@beailabs_tech).
+Soy **Beatriz Ruiz**, ingeniera y fundadora de **beailabs**. Trabajo como
+consultora técnica de IA: ayudo a empresas y profesionales a ver dónde les
+sirve la IA, monto el piloto, lo mido y acompaño al equipo para que lo use.
+Vengo del mundo del producto (QA y Technical Product Manager), así que todo lo
+pruebo antes de contarlo.
+
+Esta plantilla es el sistema con el que edito mis propios vídeos. En YouTube
+enseño cada semana cómo se usa y cómo trabajo con IA.
+
+- Web: [beailabs.com](https://www.beailabs.com)
+- YouTube: [@beailabs_tech](https://www.youtube.com/@beailabs_tech)
+- Instagram: [@beailabs](https://www.instagram.com/beailabs/)
+- LinkedIn: [Beatriz Ruiz García](https://www.linkedin.com/in/beatriz-ruiz-garcia-4a694518a)
+- Blog y newsletter: [blog.beailabs.com](https://blog.beailabs.com/)
 
 ## Licencia
 
